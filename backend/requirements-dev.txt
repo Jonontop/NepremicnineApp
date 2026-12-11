@@ -1,2 +1,2 @@
 # Razvojne odvisnosti (produkcijske so v requirements.txt)
-pytest>=8.0
+pytest>=9.2.0
