@@ -8,16 +8,17 @@ export default function NavbarThemeToggle() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <button 
-      onClick={toggleTheme} 
+    <button
+      onClick={toggleTheme}
       type="button"
       title={theme === 'dark' ? 'Preklopi na svetlo temo' : 'Preklopi na temno temo'}
-      className="w-10 h-10 flex items-center justify-center rounded-xl text-base border transition-all duration-300 bg-white border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-amber-400 dark:hover:bg-slate-700"
+      aria-label={theme === 'dark' ? 'Preklopi na svetlo temo' : 'Preklopi na temno temo'}
+      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line text-ink2 transition-colors hover:bg-raised hover:text-ink"
     >
       {theme === 'dark' ? (
-        <FontAwesomeIcon icon={faSun} className="w-4 h-4" />
+        <FontAwesomeIcon icon={faSun} className="h-4 w-4" />
       ) : (
-        <FontAwesomeIcon icon={faMoon} className="w-4 h-4" />
+        <FontAwesomeIcon icon={faMoon} className="h-4 w-4" />
       )}
     </button>
   );
