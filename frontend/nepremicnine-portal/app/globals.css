@@ -1,51 +1,117 @@
 @import "tailwindcss";
 
-/* 1. POPRAVEK: Tailwindu v4 eksplicitno povemo, naj za 'dark:' uporablja .dark razred na html elementu */
 @variant dark (&:where(.dark, .dark *));
 
+/* Direction "Kamnita miza": warm limestone paper, graphite ink, one burnt-ochre accent, moss status. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f5f1ea;
+  --surface: #fdfbf7;
+  --raised: #ebe5da;
+  --ink: #1f1c18;
+  --ink-2: #5a5348;
+  --ink-3: #8a8174;
+  --line: rgba(31, 28, 24, 0.1);
+  --line-strong: rgba(31, 28, 24, 0.2);
+  --accent: #9a4a12;
+  --accent-solid: #8a3f0e;
+  --accent-soft: #f2e4d5;
+  --accent-bright: #c2651f;
+  --accent-ink: #fff9f2;
+  --moss: #4d6b47;
 }
 
-/* 2. POPRAVEK: Namesto @media uporabi .dark razred, da se osnovne barve spremenijo ob kliku na gumb */
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --paper: #161411;
+  --surface: #1d1a16;
+  --raised: #26221c;
+  --ink: #f0eae0;
+  --ink-2: #b3a99a;
+  --ink-3: #847b6e;
+  --line: rgba(240, 234, 224, 0.1);
+  --line-strong: rgba(240, 234, 224, 0.2);
+  --accent: #e0a06a;
+  --accent-solid: #efe7da;
+  --accent-soft: #2a2118;
+  --accent-bright: #c98a54;
+  --accent-ink: #1d1a16;
+  --moss: #93b389;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-ink: var(--accent-ink);
+  --color-moss: var(--moss);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Menu open: short fade and rise, one easing curve. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu-in {
+  animation: rise-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .menu-in {
+    animation: none;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #374151;
+  background: var(--line-strong);
+  border-radius: 4px;
 }
 
 /* Remove number input spinners */
@@ -56,4 +122,8 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+input[type="range"] {
+  accent-color: var(--accent-bright);
 }

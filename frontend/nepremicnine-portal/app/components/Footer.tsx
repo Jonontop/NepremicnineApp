@@ -1,8 +1,6 @@
 "use client";
 
 import Link from 'next/link';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDatabase, faCodeBranch, faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { useLanguage } from '../LanguageContext';
 
 const translations = {
@@ -10,31 +8,29 @@ const translations = {
     nav: 'Navigacija',
     home: 'Domov',
     search: 'Iskalnik nepremičnin',
-    stats: 'Statistika trga',
     legal: 'Pravno',
     tos: 'Pogoji uporabe',
     privacy: 'Politika zasebnosti',
-    system: 'Sistem',
-    support: 'podpora@smartnepremicnine.si',
+    contact: 'Kontakt',
+    support: 'info@vesta.si',
     copyright: (year: number) =>
       `© ${year} vesta.si Slovenija. Vse pravice pridržane. Podatki so informativne narave.`,
     tagline:
-      'Inteligentni agregator in analitični sistem za spremljanje nepremičninskega trga v Sloveniji. Podatki so zajeti, očiščeni in osveženi 24/7.',
+      'Zbira javno dostopne nepremičninske oglase iz agencijskih strani po Sloveniji in jih prikaže na enem mestu.',
   },
   en: {
     nav: 'Navigation',
     home: 'Home',
     search: 'Property Search',
-    stats: 'Market Statistics',
     legal: 'Legal',
     tos: 'Terms of Service',
     privacy: 'Privacy Policy',
-    system: 'System',
-    support: 'support@vesta.si',
+    contact: 'Contact',
+    support: 'info@vesta.si',
     copyright: (year: number) =>
       `© ${year} vesta.si Slovenia. All rights reserved. Data is for informational purposes only.`,
     tagline:
-      'Intelligent aggregator and analytics system for monitoring the Slovenian real-estate market. Data is collected, cleaned and refreshed 24/7.',
+      'Gathers publicly available property listings from agency sites across Slovenia and shows them in one place.',
   },
 };
 
@@ -43,67 +39,50 @@ export default function Footer() {
   const t = translations[language];
 
   return (
-    <footer className="bg-slate-950 text-white/40 border-t border-white/5 pt-24 pb-12 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 pb-16 border-b border-white/10">
-          
-          <div className="col-span-2 md:col-span-1 space-y-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-white tracking-tight">
-              <span>vesta<span className="text-amber-500">.si</span></span>
+    <footer className="border-t border-line bg-surface">
+      <div className="mx-auto max-w-[1280px] px-6 py-14 lg:px-8">
+        <div className="grid grid-cols-2 gap-10 pb-12 md:grid-cols-4">
+
+          <div className="col-span-2 md:col-span-1">
+            <div className="mb-3 flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-ink">
+              <span aria-hidden="true" className="flex h-4 w-4 items-center justify-center border border-accent-bright">
+                <span className="h-1.5 w-1.5 bg-accent-bright" />
+              </span>
+              <span>vesta<span className="text-accent">.si</span></span>
             </div>
-            <p className="text-slate-500 text-xs leading-relaxed max-w-sm">
+            <p className="max-w-xs text-[13px] leading-relaxed text-ink2">
               {t.tagline}
             </p>
           </div>
 
           <div>
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-4">{t.nav}</h4>
-            <div className="flex flex-col gap-2 text-xs">
-              <Link href="/" className="hover:text-amber-400 transition-colors">{t.home}</Link>
-              <Link href="/search" className="hover:text-amber-400 transition-colors">{t.search}</Link>
-              <Link href="/#stats" className="hover:text-amber-400 transition-colors">{t.stats}</Link>
+            <h4 className="mb-3 text-[13px] font-semibold text-ink">{t.nav}</h4>
+            <div className="flex flex-col gap-2 text-[13px] text-ink2">
+              <Link href="/" className="transition-colors hover:text-ink">{t.home}</Link>
+              <Link href="/search" className="transition-colors hover:text-ink">{t.search}</Link>
             </div>
           </div>
 
           <div>
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-4">{t.legal}</h4>
-            <div className="flex flex-col gap-2 text-xs">
-              <Link href="/tos" className="hover:text-amber-400 transition-colors">{t.tos}</Link>
-              <Link href="/privacy" className="hover:text-amber-400 transition-colors">{t.privacy}</Link>
+            <h4 className="mb-3 text-[13px] font-semibold text-ink">{t.legal}</h4>
+            <div className="flex flex-col gap-2 text-[13px] text-ink2">
+              <Link href="/tos" className="transition-colors hover:text-ink">{t.tos}</Link>
+              <Link href="/privacy" className="transition-colors hover:text-ink">{t.privacy}</Link>
             </div>
           </div>
 
           <div>
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-4">{t.system}</h4>
-            <ul className="space-y-2.5 text-xs">
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
-                <FontAwesomeIcon icon={faDatabase} className="text-blue-400 w-3.5 text-center fa-fw" /> 
-                <span>Supabase DB</span>
-              </li>
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
-                <FontAwesomeIcon icon={faCodeBranch} className="text-emerald-400 w-3.5 text-center fa-fw" /> 
-                <span>Next.js App Router</span>
-              </li>
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
-                <FontAwesomeIcon icon={faEnvelope} className="text-slate-400 w-3.5 text-center fa-fw" /> 
-                <span>{t.support}</span>
-              </li>
-            </ul>
+            <h4 className="mb-3 text-[13px] font-semibold text-ink">{t.contact}</h4>
+            <a href={`mailto:${t.support}`} className="text-[13px] text-ink2 transition-colors hover:text-ink">
+              {t.support}
+            </a>
           </div>
 
         </div>
-        
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-10 text-xs text-slate-500">
-          <div className="text-center sm:text-left">
-            {t.copyright(new Date().getFullYear())}
-          </div>
-          <div className="flex items-center gap-4 shrink-0">
-            <span className="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-[10px] tracking-wider text-slate-400 font-mono">
-              v1.1.0
-            </span>
-          </div>
-        </div>
 
+        <div className="border-t border-line pt-6 text-[12px] text-ink3">
+          {t.copyright(new Date().getFullYear())}
+        </div>
       </div>
     </footer>
   );

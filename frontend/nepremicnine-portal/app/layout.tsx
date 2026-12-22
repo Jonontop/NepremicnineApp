@@ -1,15 +1,27 @@
 import Script from 'next/script';
+import { config } from '@fortawesome/fontawesome-svg-core';
+import '@fortawesome/fontawesome-svg-core/styles.css';
 import './globals.css';
 import type { Metadata } from 'next';
-import { Manrope } from 'next/font/google';
+import { Manrope, IBM_Plex_Mono } from 'next/font/google';
 import { ThemeProvider } from './ThemeProvider';
 import { LanguageProvider } from './LanguageContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
+config.autoAddCss = false;
+
 const manrope = Manrope({
   subsets: ['latin'],
   display: 'swap',
+  variable: '--font-manrope',
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  display: 'swap',
+  variable: '--font-plex-mono',
 });
 
 export const metadata: Metadata = {
@@ -53,22 +65,18 @@ export default function RootLayout({
         `}
       </Script>
       </head>
-      <body 
-        suppressHydrationWarning 
-        className={`${manrope.className} bg-slate-50 text-slate-800 dark:bg-[#0f172a] dark:text-slate-100 min-h-screen flex flex-col justify-between`}
-        style={{ fontSize: '115%' }}
+      <body
+        suppressHydrationWarning
+        className={`${manrope.variable} ${plexMono.variable} min-h-screen flex flex-col bg-paper text-ink antialiased`}
       >
         <ThemeProvider>
           <LanguageProvider>
-            {/* DINAMIČNI INTERAKTIVNI NAVBAR */}
             <Navbar />
 
-            {/* Glavna vsebina (Landing ali Iskalnik) */}
             <div className="grow">
               {children}
             </div>
 
-            {/* FOOTER */}
             <Footer />
           </LanguageProvider>
         </ThemeProvider>

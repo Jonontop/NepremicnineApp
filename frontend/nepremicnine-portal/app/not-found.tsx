@@ -1,19 +1,19 @@
 "use client";
 
 import Link from 'next/link';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { useLanguage } from './LanguageContext';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faExclamationTriangle, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 
 const translations = {
   sl: {
     title: 'Stran ne obstaja',
-    desc: 'Opa! Iskana nepremičninska podstran je verjetno potekla, bila umaknjena ali pa je vnešen napačen URL naslov.',
+    desc: 'Iskana nepremičninska podstran je verjetno potekla, bila umaknjena ali pa je vnesen napačen naslov.',
     back: 'Nazaj na prvo stran',
   },
   en: {
     title: 'Page not found',
-    desc: 'Oops! The property page you are looking for has likely expired, been removed, or the URL address is incorrect.',
+    desc: 'The property page you are looking for has likely expired, been removed, or the address is incorrect.',
     back: 'Back to home',
   },
 };
@@ -23,25 +23,24 @@ export default function NotFound() {
   const t = translations[language];
 
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-      <div className="bg-white dark:bg-gray-950 p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 max-w-md">
-        
-        <div className="w-16 h-16 bg-red-50 dark:bg-red-950/30 text-red-500 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-6 animate-bounce">
-          <FontAwesomeIcon icon={faExclamationTriangle} />
-        </div>
+    <div className="flex min-h-[70vh] items-center justify-center bg-paper px-6 py-16 text-ink">
+      <div className="w-full max-w-md rounded-[16px] border border-line bg-surface p-8 text-center">
 
-        <h1 className="text-4xl font-extrabold text-gray-900 dark:text-gray-100 mb-2">404</h1>
-        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">{t.title}</h2>
-        
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
+        <FontAwesomeIcon icon={faExclamationTriangle} className="mx-auto mb-5 h-5 w-5 text-ink3" />
+
+        <div className="mb-2 font-mono text-[13px] tabular-nums text-ink3">404</div>
+        <h1 className="mb-2 text-[24px] font-semibold tracking-[-0.015em] text-ink">{t.title}</h1>
+
+        <p className="mb-7 text-[14px] leading-relaxed text-ink2">
           {t.desc}
         </p>
 
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl px-6 py-3 transition shadow-md shadow-blue-200 dark:shadow-none w-full justify-center"
+        <Link
+          href="/"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent-solid px-5 text-[13px] font-medium text-accent-ink transition-opacity hover:opacity-90"
         >
-          <FontAwesomeIcon icon={faHome} /> {t.back}
+          <FontAwesomeIcon icon={faArrowLeft} className="h-3 w-3" />
+          {t.back}
         </Link>
       </div>
     </div>

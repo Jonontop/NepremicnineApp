@@ -8,12 +8,15 @@ import { useLanguage } from '../LanguageContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBuilding, faMapMarkerAlt,
-  faSortAmountDown, faRulerCombined, faTag,
+  faRulerCombined, faTag,
   faEye, faChevronLeft, faChevronRight,
   faCalculator,
   faMoneyBill,
   faTimes,
-  faExternalLinkAlt
+  faExternalLinkAlt,
+  faChevronDown,
+  faList,
+  faTableCellsLarge,
 } from '@fortawesome/free-solid-svg-icons';
 
 
@@ -131,8 +134,10 @@ const searchTranslations = {
   sl: {
     noLimit: 'Brez omejitve',
     price: 'Cena',
-    listGrid: 'Prikaži kot Mrežo',
-    listList: 'Prikaži kot Seznam',
+    listGrid: 'Mreža',
+    listList: 'Seznam',
+    listGridLabel: 'Prikaži kot mrežo',
+    listListLabel: 'Prikaži kot seznam',
     actionLabel: 'Tip posla',
     all: 'Vse',
     forSale: 'Prodaja',
@@ -159,50 +164,54 @@ const searchTranslations = {
     page: 'stran',
     noResults: 'Ni zadetkov za izbrane filtre.',
     resetFilters: 'Ponastavi filtre',
+    unavailable: 'Oglasi se trenutno ne morejo naložiti.',
+    unavailableSub: 'Vir podatkov se ni odzval. Poskusite znova pozneje.',
     noImage: 'Ni slike',
     viewListing: 'Oglej oglas',
-    loading: 'Nalagam nepremičnine...',
+    loading: 'Nalagam nepremičnine ...',
     // Modal
-    approxLocation: 'Lokacija nepremičnine (Okvirna)',
+    approxLocation: 'Lokacija nepremičnine',
+    locNote: 'Točna lokacija je navedena v izvornem oglasu.',
     area: 'Površina',
     sourceSite: 'Izvorna stran',
     advertisedPrice: 'Oglaševana tržna cena',
     pricePerM2: 'Izračun na m²',
-    etnTitle: 'ETN Detaljna Analiza Con',
-    officialData: 'Uradni podatki cone',
-    etnAvg: 'Zgodovinsko povprečje ETN:',
-    marketDev: 'Tržno odstopanje:',
-    overpriced: 'Precenjeno',
-    underpriced: 'Podcenjeno',
+    etnTitle: 'ETN analiza cone',
+    computedNote: 'Izračun iz primerljivih oglasov',
+    etnAvg: 'Povprečje primerljivih oglasov:',
+    marketDev: 'Odstopanje od povprečja:',
+    overpriced: 'nad povprečjem',
+    underpriced: 'pod povprečjem',
     etnRef: 'Referenčna vrednost (ETN):',
     gursTax: 'Ocenjen GURS davčni temelj:',
-    noEtnData: 'Ni zadostnih podatkov o kvadraturi ali ceni za preračun ETN mikrolokacije.',
+    noEtnData: 'Ni dovolj podatkov o površini ali ceni za izračun ETN mikrolokacije.',
     openListing: 'Odpri izvorni oglas na',
     region: 'Regija',
     unknownAddress: 'Neznan naslov',
     unknownLocation: 'Neznana lokacija',
     property: 'Nepremičnina',
     sale: 'Prodaja',
-    waypoint: 'Waypoint',
     byAgreement: 'Po dogovoru',
   },
   en: {
     noLimit: 'No limit',
     price: 'Price',
-    listGrid: 'Show as Grid',
-    listList: 'Show as List',
+    listGrid: 'Grid',
+    listList: 'List',
+    listGridLabel: 'Show as grid',
+    listListLabel: 'Show as list',
     actionLabel: 'Deal type',
     all: 'All',
-    forSale: 'For Sale',
-    forRent: 'For Rent',
+    forSale: 'For sale',
+    forRent: 'For rent',
     typeLabel: 'Type',
     allTypes: 'All types',
     apartment: 'Apartment',
     house: 'House',
     commercial: 'Commercial',
     land: 'Land',
-    weekend: 'Weekend House',
-    locationLabel: 'City',
+    weekend: 'Weekend house',
+    locationLabel: 'Location',
     allLocations: 'All locations',
     roomsLabel: 'Rooms',
     anyRooms: 'Any',
@@ -215,38 +224,44 @@ const searchTranslations = {
     found: 'Found',
     listings: 'listings',
     page: 'page',
-    noResults: 'No results for selected filters.',
+    noResults: 'No results for the selected filters.',
     resetFilters: 'Reset filters',
+    unavailable: 'Listings cannot be loaded right now.',
+    unavailableSub: 'The data source did not respond. Try again later.',
     noImage: 'No image',
     viewListing: 'View listing',
-    loading: 'Loading properties...',
+    loading: 'Loading listings ...',
     // Modal
-    approxLocation: 'Property Location (Approximate)',
+    approxLocation: 'Property location',
+    locNote: 'The exact address is shown in the original listing.',
     area: 'Area',
     sourceSite: 'Source site',
     advertisedPrice: 'Advertised market price',
     pricePerM2: 'Price per m²',
-    etnTitle: 'ETN Detailed Zone Analysis',
-    officialData: 'Official zone data',
-    etnAvg: 'Historical ETN average:',
-    marketDev: 'Market deviation:',
-    overpriced: 'Overpriced',
-    underpriced: 'Underpriced',
+    etnTitle: 'ETN zone analysis',
+    computedNote: 'Computed from comparable listings',
+    etnAvg: 'Comparable listings average:',
+    marketDev: 'Deviation from average:',
+    overpriced: 'above average',
+    underpriced: 'below average',
     etnRef: 'Reference value (ETN):',
     gursTax: 'Estimated GURS tax base:',
-    noEtnData: 'Insufficient area or price data to compute ETN micro-location.',
+    noEtnData: 'Not enough area or price data to compute the ETN micro-location.',
     openListing: 'Open original listing on',
     region: 'Region',
     unknownAddress: 'Unknown address',
     unknownLocation: 'Unknown location',
     property: 'Property',
-    sale: 'For Sale',
-    waypoint: 'Waypoint',
+    sale: 'For sale',
     byAgreement: 'By agreement',
   },
 };
 
-// ── PRICE SLIDER (Posodobljen z dinamičnim MAX) ────────────────────────────────
+const fieldLabel = 'mb-1.5 block text-[12px] font-medium text-ink2';
+const selectClass =
+  'h-10 w-full cursor-pointer appearance-none rounded-lg border border-line bg-paper px-3 pr-9 text-sm text-ink outline-none transition-colors focus:border-accent-bright';
+
+// ── PRICE SLIDER ─────────────────────────────────────────────────────────────
 function PriceRangeSlider({
   minValue, maxValue, maxLimit, onChange, lang
 }: {
@@ -258,14 +273,13 @@ function PriceRangeSlider({
 }) {
   const st = searchTranslations[lang];
 
-  // Dinamični korak glede na velikost najvišje cene
   const STEP = maxLimit > 500000 ? 10000 : 1000;
   const min = minValue ?? 0;
   const max = maxValue ?? maxLimit;
-  
+
   const minDisplay = minValue === null ? '0 €' : `${minValue.toLocaleString('sl-SI')} €`;
   const maxDisplay = maxValue === null || maxValue >= maxLimit ? st.noLimit : `${maxValue.toLocaleString('sl-SI')} €`;
-  
+
   const left = (min / maxLimit) * 100;
   const right = 100 - (max / maxLimit) * 100;
 
@@ -280,39 +294,41 @@ function PriceRangeSlider({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-between items-center">
-        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{st.price}</label>
-        <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-          {minDisplay} - {maxDisplay}
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className={fieldLabel + ' mb-0'}>{st.price}</span>
+        <span className="text-[12px] font-medium tabular-nums text-ink">
+          {minDisplay} – {maxDisplay}
         </span>
       </div>
       <div className="relative h-6">
-        <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200 dark:bg-slate-700" />
+        <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-raised" />
         <div
-          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-amber-400"
+          className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent-bright"
           style={{ left: `${left}%`, right: `${right}%` }}
         />
         <input
           type="range"
+          aria-label={`${st.price} – min`}
           min={0}
           max={maxLimit}
           step={STEP}
           value={min}
           onChange={(e) => updateMin(Number(e.target.value))}
-          className="pointer-events-none absolute inset-0 h-6 w-full appearance-none bg-transparent accent-amber-400 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
+          className="pointer-events-none absolute inset-0 h-6 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
         />
         <input
           type="range"
+          aria-label={`${st.price} – max`}
           min={0}
           max={maxLimit}
           step={STEP}
           value={max}
           onChange={(e) => updateMax(Number(e.target.value))}
-          className="pointer-events-none absolute inset-0 h-6 w-full appearance-none bg-transparent accent-amber-400 [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
+          className="pointer-events-none absolute inset-0 h-6 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-moz-range-thumb]:pointer-events-auto"
         />
       </div>
-      <div className="flex justify-between text-[10px] text-slate-400">
+      <div className="flex justify-between text-[11px] tabular-nums text-ink3">
         <span>0 €</span>
         <span>{Math.round(maxLimit / 2).toLocaleString('sl-SI')} €</span>
         <span>{st.noLimit}</span>
@@ -331,6 +347,7 @@ function SearchContent() {
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'grid' | 'list'>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
@@ -370,6 +387,7 @@ function SearchContent() {
         }
         setListings(collected);
       } catch (err) {
+        setLoadError(true);
         console.error('Napaka pri pridobivanju oglasov:', err);
       }
       setLoading(false);
@@ -380,10 +398,9 @@ function SearchContent() {
   // Izračun najvišje cene iz baze podatkov za slider limit
   const maxPriceInDb = useMemo(() => {
     const validListings = listings.filter(isValidListing);
-    if (validListings.length === 0) return 1500000; // Fallback vrednost
-    
+    if (validListings.length === 0) return 1500000;
+
     const maxPrice = Math.max(...validListings.map(l => getComparablePrice(l) || 0));
-    // Zaokrožimo na naslednjih 50.000 €, da drsnik izgleda lepše in ima malo rezerve
     return Math.ceil(maxPrice / 50000) * 50000 || 1500000;
   }, [listings]);
 
@@ -437,96 +454,75 @@ function SearchContent() {
   const handleFilterChange = (name: string, value: string | number | null) => { setCurrentPage(1); setFilters((prev) => ({ ...prev, [name]: value })); };
 
   // ── DETALJNI ETN IZRAČUN ──────────────────────
-  // Compute a zone average from comparable listings (same type, similar area range)
-  // to give a meaningful price/m² comparison instead of hardcoded placeholder.
   const etnData = useMemo(() => {
     if (!selectedListing || !selectedListing.price || !selectedListing.area || selectedListing.area <= 0) return null;
-    
-    const currentM2 = getPriceUnit(selectedListing) === 'per_m2' 
+
+    const currentM2 = getPriceUnit(selectedListing) === 'per_m2'
       ? Number(selectedListing.price)
       : Math.round(Number(selectedListing.price) / Number(selectedListing.area));
 
-    // Find comparable listings: same property type group, area within ±40%
     const selectedGroup = mapTypeGroup(selectedListing.type);
     const selectedArea = Number(selectedListing.area);
     const comparablePrices: number[] = [];
-    
+
     for (const l of listings) {
       if (!l.price || l.price <= 0 || !l.area || l.area <= 0) continue;
       if (l.id === selectedListing.id) continue;
       if (mapTypeGroup(l.type) !== selectedGroup) continue;
-      
+
       const area = Number(l.area);
-      // Area within ±40% of the selected listing
       if (area < selectedArea * 0.6 || area > selectedArea * 1.4) continue;
-      
+
       const priceM2 = getPriceUnit(l) === 'per_m2'
         ? Number(l.price)
         : Math.round(Number(l.price) / area);
       if (priceM2 > 0) comparablePrices.push(priceM2);
     }
 
-    // Need at least 5 comparable listings for a meaningful average
     if (comparablePrices.length < 5) return null;
 
     const etnZoneAverage = Math.round(comparablePrices.reduce((a, b) => a + b, 0) / comparablePrices.length);
     const deviation = etnZoneAverage > 0 ? (((currentM2 - etnZoneAverage) / etnZoneAverage) * 100).toFixed(1) : '0.0';
-    
+
     const totalArea = Number(selectedListing.area);
     const etnEstimatedTotal = etnZoneAverage * totalArea;
     const gursTaxBaseEstimate = Math.round(etnEstimatedTotal * 0.81);
 
-    return { 
-      etnZoneAverage, 
-      deviation, 
-      etnEstimatedTotal, 
-      gursTaxBaseEstimate 
+    return {
+      etnZoneAverage,
+      deviation,
+      etnEstimatedTotal,
+      gursTaxBaseEstimate
     };
   }, [selectedListing, listings]);
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen bg-slate-100 dark:bg-[#0f172a]">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-2xl font-medium text-slate-500 dark:text-slate-300">{st.loading}</p>
-        </div>
+      <div className="flex min-h-[60vh] items-center justify-center bg-paper px-6">
+        <p className="text-sm text-ink2">{st.loading}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-100 text-slate-900 dark:bg-[#0f172a] dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900">
-
-      {/* Kontrolna vrstica za Layout Mode */}
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex justify-end">
-        <button 
-          onClick={() => setLayoutMode((mode) => (mode === 'grid' ? 'list' : 'grid'))} 
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm border font-medium transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-        >
-          <FontAwesomeIcon icon={faBuilding} className="text-amber-500" />
-          {layoutMode === 'grid' ? st.listList : st.listGrid}
-        </button>
-      </div>
+    <div className="flex flex-1 flex-col bg-paper text-ink">
 
       {/* Filter vrstica */}
-      <section className="bg-white border-b border-slate-200 py-5 shadow-sm mt-4 dark:bg-slate-900 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
-            
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <FontAwesomeIcon icon={faTag} className="text-[10px]" /> {st.actionLabel}
-              </label>
-              <div className="grid grid-cols-3 gap-1 rounded-xl border p-1 bg-slate-50 border-slate-300 dark:bg-slate-800 dark:border-slate-700">
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-[1280px] px-6 py-5 lg:px-8">
+          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-12">
+
+            <div className="flex flex-col lg:col-span-3">
+              <span className={fieldLabel}>{st.actionLabel}</span>
+              <div className="grid h-10 grid-cols-3 gap-1 rounded-lg border border-line bg-raised p-1">
                 {([['vse', st.all], ['prodaja', st.forSale], ['oddaja', st.forRent]] as [string, string][]).map(([value, label]) => (
-                  <button 
-                    key={value} 
-                    onClick={() => handleFilterChange('action', value)} 
-                    className={`rounded-lg px-2 py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                      filters.action === value 
-                        ? 'bg-amber-400 text-slate-950 shadow-sm' 
-                        : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700'
+                  <button
+                    key={value}
+                    onClick={() => handleFilterChange('action', value)}
+                    className={`cursor-pointer rounded-md px-2 text-[13px] font-medium transition-colors ${
+                      filters.action === value
+                        ? 'border border-line-strong bg-surface text-ink'
+                        : 'border border-transparent text-ink2 hover:text-ink'
                     }`}
                   >
                     {label}
@@ -535,36 +531,34 @@ function SearchContent() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <FontAwesomeIcon icon={faBuilding} className="text-[10px]" /> {st.typeLabel}
-              </label>
-              <select 
-                value={filters.type} 
-                onChange={(e) => handleFilterChange('type', e.target.value)} 
-                className="w-full border text-sm font-medium rounded-xl p-3 outline-none focus:border-amber-400 appearance-none cursor-pointer bg-slate-50 border-slate-300 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
-              >
-                <option value="vse">{st.allTypes}</option>
-                <option value="stanovanje">{st.apartment}</option>
-                <option value="hisa">{st.house}</option>
-                <option value="poslovni">{st.commercial}</option>
-                <option value="zemljisce">{st.land}</option>
-                <option value="vikend">{st.weekend}</option>
-              </select>
+            <div className="flex flex-col lg:col-span-2">
+              <label htmlFor="f-type" className={fieldLabel}>{st.typeLabel}</label>
+              <div className="relative">
+                <select
+                  id="f-type"
+                  value={filters.type}
+                  onChange={(e) => handleFilterChange('type', e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="vse">{st.allTypes}</option>
+                  <option value="stanovanje">{st.apartment}</option>
+                  <option value="hisa">{st.house}</option>
+                  <option value="poslovni">{st.commercial}</option>
+                  <option value="zemljisce">{st.land}</option>
+                  <option value="vikend">{st.weekend}</option>
+                </select>
+                <FontAwesomeIcon icon={faChevronDown} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink3" />
+              </div>
             </div>
 
-            <div className="flex flex-col gap-1.5 lg:col-span-2">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <FontAwesomeIcon icon={faMapMarkerAlt} className="text-[10px]" /> {st.locationLabel}
-              </label>
+            <div className="flex flex-col lg:col-span-3">
+              <label htmlFor="f-location" className={fieldLabel}>{st.locationLabel}</label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
-                  <FontAwesomeIcon icon={faMapMarkerAlt} className="text-sm" />
-                </div>
-                <select 
-                  value={filters.location} 
-                  onChange={(e) => { handleFilterChange('location', e.target.value); }} 
-                  className="w-full border text-sm font-medium rounded-xl pl-9 p-3 outline-none focus:border-amber-400 appearance-none cursor-pointer bg-slate-50 border-slate-300 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+                <select
+                  id="f-location"
+                  value={filters.location}
+                  onChange={(e) => { handleFilterChange('location', e.target.value); }}
+                  className={selectClass}
                 >
                   <option value="">{st.allLocations}</option>
                   {groupedLocations.map(({ region, values }) => (
@@ -573,48 +567,52 @@ function SearchContent() {
                     </optgroup>
                   ))}
                 </select>
+                <FontAwesomeIcon icon={faChevronDown} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink3" />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <FontAwesomeIcon icon={faBuilding} className="text-[10px]" /> {st.roomsLabel}
-              </label>
-              <select
-                value={filters.rooms}
-                onChange={(e) => handleFilterChange('rooms', e.target.value)}
-                className="w-full border text-sm font-medium rounded-xl p-3 outline-none focus:border-amber-400 appearance-none cursor-pointer bg-slate-50 border-slate-300 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
-              >
-                <option value="">{st.anyRooms}</option>
-                {[1, 2, 3, 4, 5].map((num) => (
-                  <option key={num} value={String(num)}>{num === 5 ? '5+' : num}</option>
-                ))}
-              </select>
+            <div className="flex flex-col lg:col-span-2">
+              <label htmlFor="f-rooms" className={fieldLabel}>{st.roomsLabel}</label>
+              <div className="relative">
+                <select
+                  id="f-rooms"
+                  value={filters.rooms}
+                  onChange={(e) => handleFilterChange('rooms', e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="">{st.anyRooms}</option>
+                  {[1, 2, 3, 4, 5].map((num) => (
+                    <option key={num} value={String(num)}>{num === 5 ? '5+' : num}</option>
+                  ))}
+                </select>
+                <FontAwesomeIcon icon={faChevronDown} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink3" />
+              </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                <FontAwesomeIcon icon={faSortAmountDown} className="text-[10px]" /> {st.sortLabel}
-              </label>
-              <select 
-                value={filters.sortBy} 
-                onChange={(e) => handleFilterChange('sortBy', e.target.value)} 
-                className="w-full border text-sm font-bold rounded-xl p-3 outline-none focus:border-amber-400 appearance-none cursor-pointer bg-slate-50 border-slate-300 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-amber-300"
-              >
-                <option value="weight_desc"> {st.recommended}</option>
-                <option value="newest">{st.newest}</option>
-                <option value="price_asc">{st.priceAsc}</option>
-                <option value="price_desc">{st.priceDesc}</option>
-                <option value="area_desc">{st.areaDesc}</option>
-              </select>
+            <div className="flex flex-col lg:col-span-2">
+              <label htmlFor="f-sort" className={fieldLabel}>{st.sortLabel}</label>
+              <div className="relative">
+                <select
+                  id="f-sort"
+                  value={filters.sortBy}
+                  onChange={(e) => handleFilterChange('sortBy', e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="weight_desc">{st.recommended}</option>
+                  <option value="newest">{st.newest}</option>
+                  <option value="price_asc">{st.priceAsc}</option>
+                  <option value="price_desc">{st.priceDesc}</option>
+                  <option value="area_desc">{st.areaDesc}</option>
+                </select>
+                <FontAwesomeIcon icon={faChevronDown} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink3" />
+              </div>
             </div>
           </div>
 
-          {/* Vključitev izračunanega maxPriceInDb v slider */}
-          <div className="mt-4 max-w-md">
-            <PriceRangeSlider 
-              minValue={filters.minPrice} 
-              maxValue={filters.maxPrice} 
+          <div className="mt-5 max-w-lg">
+            <PriceRangeSlider
+              minValue={filters.minPrice}
+              maxValue={filters.maxPrice}
               maxLimit={maxPriceInDb}
               onChange={(min, max) => { setCurrentPage(1); setFilters((prev) => ({ ...prev, minPrice: min, maxPrice: max })); }}
               lang={language}
@@ -624,83 +622,126 @@ function SearchContent() {
       </section>
 
       {/* Glavni seznam/mreža */}
-      <main className="grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6 flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-3 dark:border-slate-700">
-          <p className="text-sm font-medium uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {st.found}: <span className="font-bold text-lg text-amber-600 normal-case ml-1">{filteredListings.length}</span> {st.listings}
-            {totalPages > 1 && (<span className="ml-3 text-xs font-normal text-slate-400 dark:text-slate-500">— {st.page} {currentPage}/{totalPages}</span>)}
+      <main className="mx-auto w-full max-w-[1280px] grow px-6 py-6 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+          <p className="text-sm text-ink2">
+            {st.found} <span className="font-medium tabular-nums text-ink">{filteredListings.length}</span> {st.listings}
+            {totalPages > 1 && (<span className="ml-2 text-[12px] tabular-nums text-ink3">· {st.page} {currentPage}/{totalPages}</span>)}
           </p>
+          <button
+            onClick={() => setLayoutMode((mode) => (mode === 'grid' ? 'list' : 'grid'))}
+            title={layoutMode === 'grid' ? st.listListLabel : st.listGridLabel}
+            aria-label={layoutMode === 'grid' ? st.listListLabel : st.listGridLabel}
+            className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 text-[13px] font-medium text-ink2 transition-colors hover:bg-raised hover:text-ink"
+          >
+            <FontAwesomeIcon icon={layoutMode === 'grid' ? faList : faTableCellsLarge} className="h-3.5 w-3.5" />
+            {layoutMode === 'grid' ? st.listList : st.listGrid}
+          </button>
         </div>
 
         <div className="flex flex-col gap-6">
-          <div className="flex-1 min-w-0 w-full">
-            {filteredListings.length === 0 ? (
-              <div className="text-center py-20 border border-dashed rounded-2xl border-slate-300 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <p className="text-base font-medium mb-3">{st.noResults}</p>
-                <button onClick={() => setFilters({ action: 'vse', type: 'vse', location: '', minPrice: null, maxPrice: null, sortBy: 'weight_desc', rooms: '', onlyNewbuilds: false })} className="text-sm text-amber-500 underline cursor-pointer">{st.resetFilters}</button>
+          <div className="min-w-0 w-full">
+            {loadError && listings.length === 0 ? (
+              <div className="rounded-[12px] border border-dashed border-line-strong px-6 py-16 text-center">
+                <p className="text-[15px] font-medium text-ink">{st.unavailable}</p>
+                <p className="mt-1 text-[13px] text-ink2">{st.unavailableSub}</p>
+              </div>
+            ) : filteredListings.length === 0 ? (
+              <div className="rounded-[12px] border border-dashed border-line-strong px-6 py-16 text-center">
+                <p className="text-[15px] font-medium text-ink">{st.noResults}</p>
+                <button
+                  onClick={() => setFilters({ action: 'vse', type: 'vse', location: '', minPrice: null, maxPrice: null, sortBy: 'weight_desc', rooms: '', onlyNewbuilds: false })}
+                  className="mt-4 cursor-pointer rounded-lg border border-line-strong px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-raised"
+                >
+                  {st.resetFilters}
+                </button>
               </div>
             ) : (
               <>
-                <div className={layoutMode === 'grid' ? 'grid gap-6 grid-cols-[repeat(auto-fit,minmax(280px,1fr))]' : 'grid grid-cols-1 gap-5'}>
-                  {paginated.map((listing, idx) => (
-                    <div 
-                      key={listing.id} 
-                      className="rounded-3xl overflow-hidden border flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:border-amber-300/40 group shadow-[0_4px_30px_rgba(0,0,0,0.15)] bg-white border-slate-200 text-slate-900 dark:border-slate-800/40 dark:text-white dark:bg-slate-900"
-                    >
-                      <div className="h-52 w-full bg-slate-950 relative overflow-hidden">
-                        {listing.image ? (
-                          <div className="w-full h-full relative">
-                            <Image src={listing.image} alt={listing.location} fill sizes="(max-width: 768px) 100vw, 50vw" loading={idx < 6 ? 'eager' : 'lazy'} className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={true} />
-                          </div>
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-white/20 bg-slate-950 flex-col gap-1.5">
-                            <FontAwesomeIcon icon={faBuilding} className="text-3xl text-white/10" />
-                            <span className="text-[10px] uppercase font-bold tracking-wider">{st.noImage}</span>
-                          </div>
-                        )}
+                <div className={layoutMode === 'grid' ? 'grid gap-5 grid-cols-[repeat(auto-fit,minmax(270px,1fr))]' : 'grid grid-cols-1 gap-4'}>
+                  {paginated.map((listing, idx) => {
+                    const isRent = listing.status?.toLowerCase().includes('oddaja');
+                    return (
+                      <article
+                        key={listing.id}
+                        className="group flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface transition-colors hover:border-line-strong"
+                      >
+                        <div className="relative h-48 w-full overflow-hidden bg-raised">
+                          {listing.image ? (
+                            <Image
+                              src={listing.image}
+                              alt={listing.location}
+                              fill
+                              sizes="(max-width: 768px) 100vw, 33vw"
+                              loading={idx < 6 ? 'eager' : 'lazy'}
+                              className="object-cover"
+                              unoptimized={true}
+                            />
+                          ) : (
+                            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink3">
+                              <FontAwesomeIcon icon={faBuilding} className="h-6 w-6" />
+                              <span className="text-[12px]">{st.noImage}</span>
+                            </div>
+                          )}
+                          <span className="absolute left-3 top-3 rounded-md border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink2">
+                            {listing.site}
+                          </span>
+                        </div>
 
-                        <div className="absolute inset-0 pointer-events-none z-10 bg-black/20 dark:bg-black/40" />
-                        <span className="absolute top-3 right-3 z-20 backdrop-blur-md text-xs font-semibold px-3 py-1.5 rounded-lg tracking-wide bg-white/90 text-slate-700 border border-slate-200 dark:bg-slate-800/80 dark:text-white/80 dark:border-white/10">{listing.site}</span>
-                        <span className={`absolute bottom-3 left-3 z-20 backdrop-blur-md text-xs font-semibold px-2.5 py-1 rounded-md tracking-wide capitalize ${listing.status?.toLowerCase().includes('oddaja') ? 'bg-indigo-500/80 text-white' : 'bg-amber-500/80 text-slate-950'}`}>{listing.status || 'Prodaja'}</span>
-                      </div>
-
-                      <div className="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-start mb-2 gap-2">
-                            <h2 className="text-base font-semibold line-clamp-2 leading-snug transition-colors text-slate-900 group-hover:text-amber-700 dark:text-white dark:group-hover:text-amber-300" title={listing.location}>
-                              <FontAwesomeIcon icon={faMapMarkerAlt} className="text-slate-400 mr-1.5 text-sm inline" />{listing.location || 'Neznana lokacija'}
+                        <div className="flex flex-1 flex-col p-5">
+                          <div className="mb-2 flex items-start justify-between gap-3">
+                            <h2 className="line-clamp-2 text-[15px] font-medium leading-snug text-ink" title={listing.location}>
+                              <FontAwesomeIcon icon={faMapMarkerAlt} className="mr-1.5 h-3 w-3 text-ink3" />
+                              {listing.location || st.unknownLocation}
                             </h2>
-                            <span className="text-xl font-bold whitespace-nowrap text-slate-900 dark:text-white">{formatListingPrice(listing)}</span>
+                            <span className="whitespace-nowrap text-[18px] font-semibold leading-none tracking-tight tabular-nums text-ink">
+                              {formatListingPrice(listing)}
+                            </span>
                           </div>
 
-                          <div className="flex flex-wrap gap-4 text-sm font-medium border-t pt-3 mb-4 text-slate-600 border-slate-200 dark:text-white/70 dark:border-white/10">
-                            <span className="flex items-center gap-1.5"><FontAwesomeIcon icon={faRulerCombined} className="text-slate-400" />{listing.area && listing.area > 0 ? `${listing.area} m²` : '/'}</span>
-                            <span className="flex items-center gap-1.5"><FontAwesomeIcon icon={faMoneyBill} className="text-[#90a1b9]" /> {formatPricePerM2(listing)}</span>
-                            <span className="flex items-center gap-1.5"><FontAwesomeIcon icon={faTag} className="text-slate-400" /><span className="capitalize">{listing.type || listing.status || 'Prodaja'}</span></span>
+                          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-[12px] text-ink2">
+                            <span className="flex items-center gap-1.5 tabular-nums">
+                              <FontAwesomeIcon icon={faRulerCombined} className="h-3 w-3 text-ink3" />
+                              {listing.area && listing.area > 0 ? `${listing.area} m²` : '/'}
+                            </span>
+                            <span className="flex items-center gap-1.5 tabular-nums">
+                              <FontAwesomeIcon icon={faMoneyBill} className="h-3 w-3 text-ink3" />
+                              {formatPricePerM2(listing)}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <FontAwesomeIcon icon={faTag} className="h-3 w-3 text-ink3" />
+                              <span className="capitalize">{listing.type || listing.status || st.sale}</span>
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${isRent ? 'bg-moss' : 'bg-accent-bright'}`} />
+                              <span className="capitalize">{listing.status || st.sale}</span>
+                            </span>
+                          </div>
+
+                          <div className="mt-auto">
+                            <button
+                              onClick={() => setSelectedListing(listing)}
+                              className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink transition-colors hover:bg-raised active:scale-[0.995]"
+                            >
+                              <FontAwesomeIcon icon={faEye} className="h-3.5 w-3.5 text-ink3" />
+                              {st.viewListing}
+                            </button>
                           </div>
                         </div>
-
-                        <div className="flex gap-2">
-                          <button 
-                            onClick={() => setSelectedListing(listing)}
-                            className="flex-1 text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold uppercase tracking-wider py-3 px-4 rounded-xl transition-all text-xs shadow-lg shadow-amber-400/10 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
-                          >
-                            <FontAwesomeIcon icon={faEye} /> {st.viewListing}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                      </article>
+                    );
+                  })}
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="flex items-center justify-center gap-2 mt-10">
-                    <button 
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} 
-                      disabled={currentPage === 1} 
-                      className="w-10 h-10 rounded-xl border flex items-center justify-center transition-colors disabled:opacity-30 border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+                  <div className="mt-10 flex items-center justify-center gap-1.5">
+                    <button
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      aria-label={language === 'sl' ? 'Prejšnja stran' : 'Previous page'}
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line text-ink2 transition-colors hover:bg-raised hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
                     >
-                      <FontAwesomeIcon icon={faChevronLeft} className="text-sm" />
+                      <FontAwesomeIcon icon={faChevronLeft} className="h-3 w-3" />
                     </button>
                     {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
                       let page: number;
@@ -709,25 +750,26 @@ function SearchContent() {
                       else if (currentPage >= totalPages - 3) page = totalPages - 6 + i;
                       else page = currentPage - 3 + i;
                       return (
-                        <button 
-                          key={page} 
-                          onClick={() => setCurrentPage(page)} 
-                          className={`w-10 h-10 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
-                            currentPage === page 
-                              ? 'bg-amber-400 border-amber-400 text-slate-950' 
-                              : 'border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
+                        <button
+                          key={page}
+                          onClick={() => setCurrentPage(page)}
+                          className={`h-9 w-9 cursor-pointer rounded-lg border text-[13px] font-medium tabular-nums transition-colors ${
+                            currentPage === page
+                              ? 'border-line-strong bg-raised text-ink'
+                              : 'border-line text-ink2 hover:bg-raised hover:text-ink'
                           }`}
                         >
                           {page}
                         </button>
                       );
                     })}
-                    <button 
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} 
-                      disabled={currentPage === totalPages} 
-                      className="w-10 h-10 rounded-xl border flex items-center justify-center transition-colors disabled:opacity-30 border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    <button
+                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                      aria-label={language === 'sl' ? 'Naslednja stran' : 'Next page'}
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line text-ink2 transition-colors hover:bg-raised hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
                     >
-                      <FontAwesomeIcon icon={faChevronRight} className="text-sm" />
+                      <FontAwesomeIcon icon={faChevronRight} className="h-3 w-3" />
                     </button>
                   </div>
                 )}
@@ -739,148 +781,147 @@ function SearchContent() {
 
       {/* POP-UP MODALNO OKNO */}
       {selectedListing && (
-        <div 
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 sm:p-6"
           onClick={(e) => { if (e.target === e.currentTarget) setSelectedListing(null); }}
         >
-          <div className="bg-white dark:bg-slate-900 w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-white/10 relative">
-            
-            <button 
+          <div className="relative flex max-h-[90vh] w-full max-w-[980px] flex-col overflow-hidden rounded-[16px] border border-line bg-paper">
+
+            <button
               onClick={() => setSelectedListing(null)}
-              className="absolute top-4 right-4 z-50 w-10 h-10 flex items-center justify-center rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer"
+              aria-label={language === 'sl' ? 'Zapri' : 'Close'}
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink2 transition-colors hover:bg-raised hover:text-ink"
             >
-              <FontAwesomeIcon icon={faTimes} />
+              <FontAwesomeIcon icon={faTimes} className="h-3.5 w-3.5" />
             </button>
 
-            <div className="overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
+            <div className="grid h-full grid-cols-1 gap-6 overflow-y-auto p-6 md:grid-cols-2">
+
               <div className="flex flex-col gap-4">
-                <div className="w-full h-64 sm:h-72 bg-slate-950 rounded-xl overflow-hidden relative shadow-inner">
+                <div className="relative h-56 w-full overflow-hidden rounded-[10px] border border-line bg-raised sm:h-64">
                   {selectedListing.image ? (
                     <Image src={selectedListing.image} alt={selectedListing.location} fill className="object-cover" unoptimized={true} />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white/20 bg-slate-950 flex-col gap-1.5">
-                      <FontAwesomeIcon icon={faBuilding} className="text-3xl" />
-                      <span className="text-[10px] uppercase font-bold tracking-wider">{st.noImage}</span>
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink3">
+                      <FontAwesomeIcon icon={faBuilding} className="h-6 w-6" />
+                      <span className="text-[12px]">{st.noImage}</span>
                     </div>
                   )}
-                  <span className="absolute top-3 left-3 bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shadow-md">
-                    {selectedListing.site}
-                  </span>
                 </div>
 
-                <div className="flex-1 min-h-[240px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl p-4 flex flex-col justify-between relative overflow-hidden">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    <FontAwesomeIcon icon={faMapMarkerAlt} className="text-amber-500" /> {st.approxLocation}
+                <div className="flex flex-1 flex-col justify-center gap-1.5 rounded-[10px] border border-line bg-surface p-5">
+                  <div className="flex items-center gap-1.5 text-[12px] font-medium text-ink3">
+                    <FontAwesomeIcon icon={faMapMarkerAlt} className="h-3 w-3" />
+                    {st.approxLocation}
                   </div>
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none mt-6">
-                    <span className="text-xs font-mono text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/5 shadow-sm">
-                      📍 {st.waypoint}: {extractKraj(selectedListing.location)}
-                    </span>
+                  <div className="text-[22px] font-medium leading-snug text-ink">
+                    {extractKraj(selectedListing.location) || st.unknownLocation}
                   </div>
+                  <div className="text-[13px] text-ink2">
+                    {st.region}: {getRegion(selectedListing.location)}
+                  </div>
+                  <p className="mt-1 text-[12px] leading-relaxed text-ink3">{st.locNote}</p>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between h-full space-y-5">
+              <div className="flex flex-col gap-5">
                 <div>
-                  <div className="text-xs font-bold text-amber-500 uppercase tracking-wider mb-1 capitalize w-100">
-                    {selectedListing.type || st.property} • {selectedListing.status || st.sale}
+                  <div className="mb-1 text-[12px] font-medium capitalize text-ink3">
+                    {selectedListing.type || st.property} · {selectedListing.status || st.sale}
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+                  <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink">
                     {selectedListing.location || st.unknownAddress}
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    {st.region}: {getRegion(selectedListing.location)}
-                  </p>
 
-                  <div className="grid grid-cols-2 gap-3 my-4 border-y border-slate-100 dark:border-white/5 py-3 text-center">
-                    <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-100 dark:border-white/5">
-                      <span className="block text-[11px] text-slate-400 dark:text-slate-500 font-medium">{st.area}</span>
-                      <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200">
-                        <FontAwesomeIcon icon={faRulerCombined} className="text-amber-500 mr-1.5 text-xs" />
+                  <div className="my-4 grid grid-cols-2 gap-3 border-y border-line py-3">
+                    <div>
+                      <span className="block text-[12px] text-ink3">{st.area}</span>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[15px] font-medium tabular-nums text-ink">
+                        <FontAwesomeIcon icon={faRulerCombined} className="h-3.5 w-3.5 text-ink3" />
                         {selectedListing.area && selectedListing.area > 0 ? `${selectedListing.area} m²` : '/'}
                       </span>
                     </div>
-                    <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-100 dark:border-white/5">
-                      <span className="block text-[11px] text-slate-400 dark:text-slate-500 font-medium">{st.sourceSite}</span>
-                      <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 capitalize">
-                        🏠 {selectedListing.site}
+                    <div>
+                      <span className="block text-[12px] text-ink3">{st.sourceSite}</span>
+                      <span className="mt-0.5 block text-[15px] font-medium capitalize text-ink">
+                        {selectedListing.site}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-baseline justify-between mb-2">
+                  <div className="mb-1 flex items-end justify-between gap-3">
                     <div>
-                      <span className="text-xs text-slate-400 dark:text-slate-500 block">{st.advertisedPrice}</span>
-                      <div className="text-3xl font-extrabold text-slate-900 dark:text-white">
+                      <span className="block text-[12px] text-ink3">{st.advertisedPrice}</span>
+                      <div className="text-[28px] font-semibold leading-tight tracking-tight tabular-nums text-ink">
                         {formatListingPrice(selectedListing, st.byAgreement)}
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs text-slate-400 dark:text-slate-500 block">{st.pricePerM2}</span>
-                      <div className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                      <span className="block text-[12px] text-ink3">{st.pricePerM2}</span>
+                      <div className="text-[14px] font-medium tabular-nums text-ink2">
                         {formatPricePerM2(selectedListing)}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-amber-500/5 dark:bg-amber-500/2 border border-amber-500/20 rounded-xl p-4 space-y-3.5">
-                  <div className="flex items-center justify-between border-b border-amber-500/10 pb-2">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                      <FontAwesomeIcon icon={faCalculator} /> {st.etnTitle}
+                <div className="space-y-3 rounded-[10px] border border-line bg-surface p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
+                    <div className="flex items-center gap-2 text-[13px] font-medium text-ink">
+                      <FontAwesomeIcon icon={faCalculator} className="h-3.5 w-3.5 text-ink3" />
+                      {st.etnTitle}
                     </div>
-                    <span className="text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
-                      {st.officialData}
-                    </span>
+                    <span className="text-[11px] text-ink3">{st.computedNote}</span>
                   </div>
 
                   {etnData ? (
-                    <div className="space-y-3.5">
-                      <div className="grid grid-cols-2 gap-4 text-xs">
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <span className="text-slate-400 dark:text-slate-500 block mb-0.5">{st.etnAvg}</span>
-                          <span className="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-200">
+                          <span className="mb-0.5 block text-[12px] text-ink3">{st.etnAvg}</span>
+                          <span className="text-[15px] font-medium tabular-nums text-ink">
                             {etnData.etnZoneAverage.toLocaleString('sl-SI')} €/m²
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-400 dark:text-slate-500 block mb-0.5">{st.marketDev}</span>
-                          <span className={`font-bold text-sm sm:text-base ${Number(etnData.deviation) >= 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                          <span className="mb-0.5 block text-[12px] text-ink3">{st.marketDev}</span>
+                          <span className={`text-[15px] font-medium tabular-nums ${Number(etnData.deviation) >= 0 ? 'text-accent' : 'text-moss'}`}>
                             {Number(etnData.deviation) >= 0 ? '+' : ''}{etnData.deviation}% ({Number(etnData.deviation) >= 0 ? st.overpriced : st.underpriced})
                           </span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 text-xs pt-2.5 border-t border-slate-100 dark:border-white/5">
+                      <div className="grid grid-cols-2 gap-4 border-t border-line pt-3">
                         <div>
-                          <span className="text-slate-400 dark:text-slate-500 block mb-0.5">{st.etnRef}</span>
-                          <span className="font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="mb-0.5 block text-[12px] text-ink3">{st.etnRef}</span>
+                          <span className="text-[14px] font-medium tabular-nums text-ink">
                             {etnData.etnEstimatedTotal.toLocaleString('sl-SI')} €
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-400 dark:text-slate-500 block mb-0.5">{st.gursTax}</span>
-                          <span className="font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="mb-0.5 block text-[12px] text-ink3">{st.gursTax}</span>
+                          <span className="text-[14px] font-medium tabular-nums text-ink">
                             {etnData.gursTaxBaseEstimate.toLocaleString('sl-SI')} €
                           </span>
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                    <p className="text-[12px] leading-relaxed text-ink3">
                       {st.noEtnData}
                     </p>
                   )}
                 </div>
 
-                <div className="flex gap-3 pt-1">
-                  <a 
-                    href={selectedListing.link} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex-1 bg-amber-400 hover:bg-amber-500 text-slate-950 text-center font-bold py-3 px-4 rounded-xl text-sm transition-colors shadow-lg shadow-amber-400/10 flex items-center justify-center gap-2"
+                <div>
+                  <a
+                    href={selectedListing.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent-solid px-4 text-sm font-medium text-accent-ink transition-opacity hover:opacity-90 active:scale-[0.995]"
                   >
-                    {st.openListing} {selectedListing.site} <FontAwesomeIcon icon={faExternalLinkAlt} className="text-xs" />
+                    {st.openListing} {selectedListing.site}
+                    <FontAwesomeIcon icon={faExternalLinkAlt} className="h-3 w-3" />
                   </a>
                 </div>
 
@@ -896,7 +937,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="flex justify-center items-center h-screen bg-slate-100 dark:bg-[#0f172a]"><div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center bg-paper px-6"><div className="h-3 w-3 border border-line-strong" /></div>}>
       <SearchContent />
     </Suspense>
   );

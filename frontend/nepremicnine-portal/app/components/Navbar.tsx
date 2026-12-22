@@ -2,14 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
 import NavbarThemeToggle from './NavbarThemeToggle';
 import { useLanguage } from '../LanguageContext';
 
 export default function Navbar() {
-  const router = useRouter();
   const { language, setLanguage } = useLanguage();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -44,6 +42,8 @@ export default function Navbar() {
       vikend: 'Vikendi',
       zemljisce: 'Zemljišča',
       langLabel: 'English',
+      langShort: 'EN',
+      menu: 'Meni',
     },
     en: {
       home: 'Home',
@@ -59,117 +59,129 @@ export default function Navbar() {
       vikend: 'Weekend Houses',
       zemljisce: 'Lands',
       langLabel: 'Slovenščina',
+      langShort: 'SL',
+      menu: 'Menu',
     }
   };
 
   const t = translations[language];
 
-  return (
-    <header className="sticky top-0 z-50 w-full border-b backdrop-blur-md bg-white/80 border-slate-200 dark:bg-[#0f172a]/80 dark:border-slate-800 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        
+  const offerLinks = [
+    { href: '/search', label: t.all },
+    { href: '/search?type=stanovanje', label: t.stanovanje },
+    { href: '/search?type=hisa', label: t.hisa },
+    { href: '/search?type=poslovni', label: t.poslovni },
+    { href: '/search?type=zemljisce', label: t.zemljisce },
+    { href: '/search?type=vikend', label: t.vikend },
+  ];
 
-        <Link href="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <span>vesta<span className="text-amber-500">.si</span></span>
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-line bg-paper">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 lg:px-8">
+
+        <Link href="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight text-ink">
+          <span aria-hidden="true" className="flex h-4 w-4 items-center justify-center border border-accent-bright">
+            <span className="h-1.5 w-1.5 bg-accent-bright" />
+          </span>
+          <span>vesta<span className="text-accent">.si</span></span>
         </Link>
 
         {/* Desktop navigation */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600 dark:text-slate-300">
-
-         {/* Domov */}
-          <Link href="/" className="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+        <nav className="hidden md:flex items-center gap-1 text-[13px] font-medium text-ink2">
+          <Link href="/" className="rounded-md px-3 py-2 transition-colors hover:bg-raised hover:text-ink">
             {t.home}
           </Link>
-          
-          {/* Nepremičnine */}
-          <Link href="/search" className="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+
+          <Link href="/search" className="rounded-md px-3 py-2 transition-colors hover:bg-raised hover:text-ink">
             {t.realestate}
           </Link>
 
-          {/* Ponudba nepremičnin (Dropdown) */}
           <div className="relative" ref={dropdownRef}>
-            <button 
+            <button
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className={`flex items-center gap-1.5 hover:text-amber-500 dark:hover:text-amber-400 transition-colors font-semibold text-sm cursor-pointer ${dropdownOpen ? 'text-amber-500' : ''}`}
+              aria-expanded={dropdownOpen}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 transition-colors hover:bg-raised hover:text-ink ${dropdownOpen ? 'bg-raised text-ink' : ''}`}
             >
               {t.offers}
-              <FontAwesomeIcon icon={faChevronDown} className={`text-[10px] transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+              <FontAwesomeIcon icon={faChevronDown} className={`text-[10px] transition-transform duration-150 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
-            
+
             {dropdownOpen && (
-              <div className="absolute left-0 mt-3 w-56 rounded-xl shadow-xl border p-1.5 z-50 bg-white border-slate-200 text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200">
-                <button onClick={() => { router.push('/search'); setDropdownOpen(false); }} className="w-full text-left px-4 py-2 text-xs rounded-lg hover:bg-amber-400/10 hover:text-amber-500 font-bold cursor-pointer">{t.all}</button>
-                <button onClick={() => { router.push('/search?type=stanovanje'); setDropdownOpen(false); }} className="w-full text-left px-4 py-2 text-xs rounded-lg hover:bg-amber-400/10 hover:text-amber-500 font-medium cursor-pointer">{t.stanovanje}</button>
-                <button onClick={() => { router.push('/search?type=hisa'); setDropdownOpen(false); }} className="w-full text-left px-4 py-2 text-xs rounded-lg hover:bg-amber-400/10 hover:text-amber-500 font-medium cursor-pointer">{t.hisa}</button>
-                <button onClick={() => { router.push('/search?type=poslovni'); setDropdownOpen(false); }} className="w-full text-left px-4 py-2 text-xs rounded-lg hover:bg-amber-400/10 hover:text-amber-500 font-medium cursor-pointer">{t.poslovni}</button>
-                <button onClick={() => { router.push('/search?type=zemljisce'); setDropdownOpen(false); }} className="w-full text-left px-4 py-2 text-xs rounded-lg hover:bg-amber-400/10 hover:text-amber-500 font-medium cursor-pointer">{t.zemljisce}</button>
-                <button onClick={() => { router.push('/search?type=vikend'); setDropdownOpen(false); }} className="w-full text-left px-4 py-2 text-xs rounded-lg hover:bg-amber-400/10 hover:text-amber-500 font-medium cursor-pointer">{t.vikend}</button>
+              <div className="menu-in absolute left-0 z-50 mt-2 w-56 rounded-[10px] border border-line bg-surface p-1.5">
+                {offerLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setDropdownOpen(false)}
+                    className="block rounded-md px-3 py-2 text-[13px] text-ink2 transition-colors hover:bg-raised hover:text-ink"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
               </div>
             )}
           </div>
 
-          {/* Novogradnje */}
-          <Link href="/search?filter=novogradnje" className="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+          <Link href="/search?filter=novogradnje" className="rounded-md px-3 py-2 transition-colors hover:bg-raised hover:text-ink">
             {t.newbuilds}
           </Link>
 
-          {/* O projektu */}
-          <Link href="/about" className="hover:text-amber-400 transition-colors">
+          <Link href="/about" className="rounded-md px-3 py-2 transition-colors hover:bg-raised hover:text-ink">
             {t.about}
           </Link>
 
-          {/* FAQ */}
-          <Link href="/faq" className="hover:text-amber-400 transition-colors">
+          <Link href="/faq" className="rounded-md px-3 py-2 transition-colors hover:bg-raised hover:text-ink">
             {t.faq}
           </Link>
-
-
         </nav>
 
         {/* Right side: theme toggle + language button + mobile hamburger */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <NavbarThemeToggle />
-          
-          <button 
+
+          <button
             onClick={toggleLanguage}
-            className="bg-slate-900 hover:bg-slate-800 text-white dark:bg-amber-400 dark:hover:bg-amber-300 dark:text-slate-950 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+            title={t.langLabel}
+            aria-label={t.langLabel}
+            className="h-9 cursor-pointer rounded-lg border border-line px-3 text-[12px] font-medium text-ink2 transition-colors hover:bg-raised hover:text-ink"
           >
-            {t.langLabel}
+            {t.langShort}
           </button>
 
-          {/* Mobilni Hamburger menu */}
-          <button 
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
-            className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl transition-colors border text-slate-700 border-slate-200 dark:text-slate-300 dark:border-slate-800 cursor-pointer"
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={t.menu}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line text-ink2 transition-colors hover:bg-raised hover:text-ink md:hidden"
           >
-            <FontAwesomeIcon icon={mobileMenuOpen ? faTimes : faBars} className="w-4 h-4" />
+            <FontAwesomeIcon icon={mobileMenuOpen ? faTimes : faBars} className="h-4 w-4" />
           </button>
         </div>
 
       </div>
 
-      {/* MOBILNI NAVIGACIJSKI MENI */}
+      {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t p-4 flex flex-col gap-3 font-semibold text-sm shadow-inner bg-white border-slate-200 text-slate-700 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-300">
-          <Link href="/search" onClick={() => setMobileMenuOpen(false)} className="text-left py-1">{t.realestate}</Link>
-          
+        <div className="menu-in flex flex-col gap-1 border-t border-line bg-paper px-6 py-4 text-sm text-ink2 md:hidden">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="rounded-md px-2 py-2 transition-colors hover:bg-raised hover:text-ink">{t.home}</Link>
+          <Link href="/search" onClick={() => setMobileMenuOpen(false)} className="rounded-md px-2 py-2 transition-colors hover:bg-raised hover:text-ink">{t.realestate}</Link>
+
           <div className="flex flex-col">
-            <span className="text-left py-1 text-amber-500 font-semibold">{t.offers}</span>
-            <div className="pl-4 flex flex-col gap-2 mt-1 mb-1 border-l-2 py-1 text-xs border-amber-500/30">
-              <Link href="/search" onClick={() => setMobileMenuOpen(false)} className="text-left py-0.5">{t.all}</Link>
-              <Link href="/search?type=stanovanje" onClick={() => setMobileMenuOpen(false)} className="text-left py-0.5">{t.stanovanje}</Link>
-              <Link href="/search?type=hisa" onClick={() => setMobileMenuOpen(false)} className="text-left py-0.5">{t.hisa}</Link>
-              <Link href="/search?type=poslovni" onClick={() => setMobileMenuOpen(false)} className="text-left py-0.5">{t.poslovni}</Link>
-              <Link href="/search?type=zemljisce" onClick={() => setMobileMenuOpen(false)} className="text-left py-0.5">{t.zemljisce}</Link>
-              <Link href="/search?type=vikend" onClick={() => setMobileMenuOpen(false)} className="text-left py-0.5">{t.vikend}</Link>
-            </div>
+            <span className="px-2 pb-1 pt-2 text-[12px] text-ink3">{t.offers}</span>
+            {offerLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-md px-4 py-2 text-[13px] transition-colors hover:bg-raised hover:text-ink"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
 
-          <Link href="/search?filter=novogradnje" onClick={() => setMobileMenuOpen(false)} className="text-left py-1">{t.newbuilds}</Link>
-          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="text-left py-1">{t.home}</Link>
-          <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="text-left py-1">{t.about}</Link>
-          <Link href="/faq" onClick={() => setMobileMenuOpen(false)} className="text-left py-1">{t.faq}</Link>
-
+          <Link href="/search?filter=novogradnje" onClick={() => setMobileMenuOpen(false)} className="rounded-md px-2 py-2 transition-colors hover:bg-raised hover:text-ink">{t.newbuilds}</Link>
+          <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="rounded-md px-2 py-2 transition-colors hover:bg-raised hover:text-ink">{t.about}</Link>
+          <Link href="/faq" onClick={() => setMobileMenuOpen(false)} className="rounded-md px-2 py-2 transition-colors hover:bg-raised hover:text-ink">{t.faq}</Link>
         </div>
       )}
     </header>
