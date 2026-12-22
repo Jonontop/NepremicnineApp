@@ -25,31 +25,31 @@ def _authorized(environ):
     return f"token={token}" in query.split("&")
 
 
-def _job(scraper, buy):
-    return scraper.scrape_listings(buy=buy)
-
-
 def run_scrape():
     """Run every enabled source for buy and rent in parallel and save
-    each source as soon as it finishes, so a slow source cannot lose
+    each source as soon as it finishes, so one slow source cannot lose
     the work of the others within the function time limit."""
-    scrapers = registry.build_all(enabled_only=True)
     saved = 0
+    jobs = [
+        (spec.key, buy)
+        for spec in registry.specs(enabled_only=True)
+        for buy in (True, False)
+    ]
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        jobs = [
-            pool.submit(_job, scraper, buy)
-            for scraper in scrapers
-            for buy in (True, False)
-        ]
-        for future in as_completed(jobs):
+        pending = {
+            pool.submit(registry.run_source, key, buy): (key, buy)
+            for key, buy in jobs
+        }
+        for future in as_completed(pending):
+            key, buy = pending[future]
             try:
                 result = future.result()
             except Exception as exc:  # noqa: BLE001
-                print(f"[X] Scraper failed: {exc}")
+                print(f"[X] {key} failed: {exc}")
                 continue
             listings = result.legacy_listings()
-            print("[+] " + result.summary())
+            print(f"[+] {result.summary()}")
             if listings:
                 scraper_main.save_to_database(listings)
                 saved += len(listings)
