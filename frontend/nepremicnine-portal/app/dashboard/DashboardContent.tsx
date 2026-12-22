@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "../LanguageContext";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 
 type SiteStats = {
   site: string;
@@ -29,30 +31,24 @@ type HealthData = {
   };
 };
 
-function formatRelativeTime(dateStr: string | null): string {
-  if (!dateStr) return "Never";
+function formatRelativeTime(dateStr: string | null, lang: "sl" | "en"): string {
+  if (!dateStr) return lang === "sl" ? "Nikoli" : "Never";
   const date = new Date(dateStr);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
+  if (lang === "sl") {
+    if (diffMins < 1) return "Pravkar";
+    if (diffMins < 60) return `${diffMins} min nazaj`;
+    if (diffHours < 24) return `${diffHours} h nazaj`;
+    return `${diffDays} dni nazaj`;
+  }
   if (diffMins < 1) return "Just now";
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   return `${diffDays}d ago`;
-}
-
-function getHealthColor(
-  total: number,
-  priceZero: number,
-  noImage: number
-): string {
-  if (total === 0) return "text-slate-400";
-  const errorRate = (priceZero + noImage) / total;
-  if (errorRate < 0.05) return "text-emerald-500";
-  if (errorRate < 0.15) return "text-amber-500";
-  return "text-red-500";
 }
 
 function getHealthDot(
@@ -60,11 +56,23 @@ function getHealthDot(
   priceZero: number,
   noImage: number
 ): string {
-  if (total === 0) return "bg-slate-400";
+  if (total === 0) return "bg-ink3";
   const errorRate = (priceZero + noImage) / total;
-  if (errorRate < 0.05) return "bg-emerald-500";
-  if (errorRate < 0.15) return "bg-amber-500";
-  return "bg-red-500";
+  if (errorRate < 0.05) return "bg-moss";
+  if (errorRate < 0.15) return "bg-accent-bright";
+  return "bg-red-600 dark:bg-red-400";
+}
+
+function getHealthText(
+  total: number,
+  priceZero: number,
+  noImage: number
+): string {
+  if (total === 0) return "text-ink3";
+  const errorRate = (priceZero + noImage) / total;
+  if (errorRate < 0.05) return "text-moss";
+  if (errorRate < 0.15) return "text-accent";
+  return "text-red-700 dark:text-red-400";
 }
 
 const SITE_DISPLAY_NAMES: Record<string, string> = {
@@ -114,14 +122,12 @@ export default function DashboardContent() {
           expiredListings: "Potečeni oglasi",
           dataQuality: "Kakovost podatkov",
           sourceBreakdown: "Oglasi po viru",
-          scraperHealth: "Zdravje scraperjev",
+          scraperHealth: "Stanje",
           withPrice: "S ceno",
           withImage: "S sliko",
           withLocation: "Z lokacijo",
-          listings: "oglasov",
           prodaja: "Prodaja",
           oddaja: "Oddaja",
-          errors: "Napake",
           lastUpdated: "Nazadnje osveženo",
           noData: "Ni podatkov",
           site: "Vir",
@@ -130,58 +136,53 @@ export default function DashboardContent() {
           priceErrors: "Cena = 0",
           missingImages: "Brez slike",
           missingLocation: "Brez lokacije",
+          loading: "Nalagam podatke ...",
+          errorTitle: "Napaka pri nalaganju",
         }
       : {
-          title: "Scraper Health Dashboard",
+          title: "Scraper health dashboard",
           subtitle: "Overview of real estate scraper health and data",
-          lastRun: "Last Full Run",
-          totalListings: "Total Listings",
-          activeListings: "Active Listings",
-          expiredListings: "Expired Listings",
-          dataQuality: "Data Quality",
-          sourceBreakdown: "Listings by Source",
-          scraperHealth: "Scraper Health",
-          withPrice: "With Price",
-          withImage: "With Image",
-          withLocation: "With Location",
-          listings: "listings",
+          lastRun: "Last full run",
+          totalListings: "Total listings",
+          activeListings: "Active listings",
+          expiredListings: "Expired listings",
+          dataQuality: "Data quality",
+          sourceBreakdown: "Listings by source",
+          scraperHealth: "Status",
+          withPrice: "With price",
+          withImage: "With image",
+          withLocation: "With location",
           prodaja: "Sale",
           oddaja: "Rent",
-          errors: "Errors",
-          lastUpdated: "Last Updated",
+          lastUpdated: "Last updated",
           noData: "No data",
           site: "Source",
           total: "Total",
-          avgPrice: "Avg Price",
+          avgPrice: "Avg price",
           priceErrors: "Price = 0",
-          missingImages: "No Image",
-          missingLocation: "No Location",
+          missingImages: "No image",
+          missingLocation: "No location",
+          loading: "Loading data ...",
+          errorTitle: "Failed to load",
         };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0a0f1a] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-500 dark:text-slate-400 text-sm">
-            {language === "sl" ? "Nalagam podatke..." : "Loading data..."}
-          </p>
-        </div>
+      <div className="flex min-h-[50vh] items-center justify-center bg-paper px-6">
+        <p className="text-sm text-ink2">{t.loading}</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0a0f1a] flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <span className="text-2xl">⚠️</span>
-          </div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-            {language === "sl" ? "Napaka pri nalaganju" : "Failed to load"}
+      <div className="flex min-h-[50vh] items-center justify-center bg-paper px-6">
+        <div className="max-w-md text-center">
+          <FontAwesomeIcon icon={faCircleExclamation} className="mx-auto mb-4 h-5 w-5 text-ink3" />
+          <h2 className="mb-1 text-[18px] font-semibold text-ink">
+            {t.errorTitle}
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm">{error}</p>
+          <p className="break-words text-[13px] text-ink2">{error}</p>
         </div>
       </div>
     );
@@ -194,53 +195,36 @@ export default function DashboardContent() {
       ? Math.round((field / data.dataQuality.total) * 100)
       : 0;
 
+  const headerCell = "px-4 py-3 text-[12px] font-medium text-ink3";
+  const numberCell = "px-4 py-4 text-right tabular-nums";
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0a0f1a] transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-paper text-ink">
+      <div className="mx-auto max-w-[1400px] px-6 py-10 lg:px-8">
         {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <div className="mb-8">
+          <h1 className="text-[28px] font-semibold tracking-[-0.015em] text-ink">
             {t.title}
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm">
+          <p className="mt-1 text-sm text-ink2">
             {t.subtitle}
           </p>
         </div>
 
-        {/* Top Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-          <StatCard
-            label={t.totalListings}
-            value={data.totalListings.toLocaleString()}
-            icon="📊"
-            color="slate"
-          />
-          <StatCard
-            label={t.activeListings}
-            value={data.activeListings.toLocaleString()}
-            icon="✅"
-            color="emerald"
-          />
-          <StatCard
-            label={t.expiredListings}
-            value={data.expiredListings.toLocaleString()}
-            icon="⏰"
-            color="amber"
-          />
-          <StatCard
-            label={t.lastRun}
-            value={formatRelativeTime(data.lastFullRun)}
-            icon="🔄"
-            color="blue"
-          />
+        {/* Top Stats */}
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label={t.totalListings} value={data.totalListings.toLocaleString("sl-SI")} />
+          <StatCard label={t.activeListings} value={data.activeListings.toLocaleString("sl-SI")} />
+          <StatCard label={t.expiredListings} value={data.expiredListings.toLocaleString("sl-SI")} />
+          <StatCard label={t.lastRun} value={formatRelativeTime(data.lastFullRun, language)} />
         </div>
 
         {/* Data Quality */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-10 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-5">
+        <div className="mb-6 rounded-[12px] border border-line bg-surface p-6">
+          <h2 className="mb-5 text-[15px] font-medium text-ink">
             {t.dataQuality}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             <QualityBar
               label={t.withPrice}
               count={data.dataQuality.withPrice}
@@ -263,44 +247,44 @@ export default function DashboardContent() {
         </div>
 
         {/* Source Breakdown Table */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-          <div className="p-6 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
+          <div className="border-b border-line p-6">
+            <h2 className="text-[15px] font-medium text-ink">
               {t.sourceBreakdown}
             </h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-800">
-                  <th className="text-left px-6 py-3 font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-line">
+                  <th className={`${headerCell} text-left`}>
                     {t.scraperHealth}
                   </th>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-500 dark:text-slate-400">
+                  <th className={`${headerCell} text-left`}>
                     {t.site}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400">
+                  <th className={`${headerCell} text-right`}>
                     {t.total}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400 hidden sm:table-cell">
+                  <th className={`${headerCell} hidden text-right sm:table-cell`}>
                     {t.prodaja}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400 hidden sm:table-cell">
+                  <th className={`${headerCell} hidden text-right sm:table-cell`}>
                     {t.oddaja}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400 hidden md:table-cell">
+                  <th className={`${headerCell} hidden text-right md:table-cell`}>
                     {t.avgPrice}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400 hidden md:table-cell">
+                  <th className={`${headerCell} hidden text-right md:table-cell`}>
                     {t.priceErrors}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400 hidden md:table-cell">
+                  <th className={`${headerCell} hidden text-right md:table-cell`}>
                     {t.missingImages}
                   </th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-500 dark:text-slate-400 hidden lg:table-cell">
+                  <th className={`${headerCell} hidden text-right lg:table-cell`}>
                     {t.missingLocation}
                   </th>
-                  <th className="text-right px-6 py-3 font-semibold text-slate-500 dark:text-slate-400">
+                  <th className={`${headerCell} pr-6 text-right`}>
                     {t.lastUpdated}
                   </th>
                 </tr>
@@ -309,73 +293,47 @@ export default function DashboardContent() {
                 {data.sites.map((site) => (
                   <tr
                     key={site.site}
-                    className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"
+                    className="border-b border-line transition-colors last:border-b-0 hover:bg-raised"
                   >
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-4 pl-6">
                       <div
-                        className={`w-3 h-3 rounded-full ${getHealthDot(site.total, site.priceZero, site.noImage)}`}
+                        className={`h-2 w-2 rounded-full ${getHealthDot(site.total, site.priceZero, site.noImage)}`}
                       />
                     </td>
                     <td className="px-4 py-4">
-                      <div className="font-semibold text-slate-900 dark:text-white">
+                      <div className="font-medium text-ink">
                         {SITE_DISPLAY_NAMES[site.site] || site.site}
                       </div>
-                      <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                      <div className="mt-0.5 font-mono text-[11px] text-ink3">
                         {site.site}
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-right font-bold text-slate-900 dark:text-white">
-                      {site.total.toLocaleString()}
+                    <td className={`${numberCell} font-medium text-ink`}>
+                      {site.total.toLocaleString("sl-SI")}
                     </td>
-                    <td className="px-4 py-4 text-right text-emerald-600 dark:text-emerald-400 hidden sm:table-cell">
-                      {site.prodaja.toLocaleString()}
+                    <td className={`${numberCell} hidden text-ink2 sm:table-cell`}>
+                      {site.prodaja.toLocaleString("sl-SI")}
                     </td>
-                    <td className="px-4 py-4 text-right text-blue-600 dark:text-blue-400 hidden sm:table-cell">
-                      {site.oddaja.toLocaleString()}
+                    <td className={`${numberCell} hidden text-ink2 sm:table-cell`}>
+                      {site.oddaja.toLocaleString("sl-SI")}
                     </td>
-                    <td className="px-4 py-4 text-right text-slate-600 dark:text-slate-300 hidden md:table-cell">
+                    <td className={`${numberCell} hidden text-ink2 md:table-cell`}>
                       {site.avgPrice > 0
-                        ? `${site.avgPrice.toLocaleString()} €`
+                        ? `${site.avgPrice.toLocaleString("sl-SI")} €`
                         : "—"}
                     </td>
-                    <td className="px-4 py-4 text-right hidden md:table-cell">
-                      <span
-                        className={
-                          site.priceZero > 0
-                            ? "text-amber-600 dark:text-amber-400 font-medium"
-                            : "text-slate-400"
-                        }
-                      >
-                        {site.priceZero}
-                      </span>
+                    <td className={`${numberCell} hidden md:table-cell ${site.priceZero > 0 ? "font-medium text-accent" : "text-ink3"}`}>
+                      {site.priceZero}
                     </td>
-                    <td className="px-4 py-4 text-right hidden md:table-cell">
-                      <span
-                        className={
-                          site.noImage > 0
-                            ? "text-amber-600 dark:text-amber-400 font-medium"
-                            : "text-slate-400"
-                        }
-                      >
-                        {site.noImage}
-                      </span>
+                    <td className={`${numberCell} hidden md:table-cell ${site.noImage > 0 ? "font-medium text-accent" : "text-ink3"}`}>
+                      {site.noImage}
                     </td>
-                    <td className="px-4 py-4 text-right hidden lg:table-cell">
-                      <span
-                        className={
-                          site.noLocation > 0
-                            ? "text-amber-600 dark:text-amber-400 font-medium"
-                            : "text-slate-400"
-                        }
-                      >
-                        {site.noLocation}
-                      </span>
+                    <td className={`${numberCell} hidden lg:table-cell ${site.noLocation > 0 ? "font-medium text-accent" : "text-ink3"}`}>
+                      {site.noLocation}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <span
-                        className={`text-xs font-medium ${getHealthColor(site.total, site.priceZero, site.noImage)}`}
-                      >
-                        {formatRelativeTime(site.lastUpdated)}
+                    <td className={`${numberCell} pr-6 text-[12px]`}>
+                      <span className={getHealthText(site.total, site.priceZero, site.noImage)}>
+                        {formatRelativeTime(site.lastUpdated, language)}
                       </span>
                     </td>
                   </tr>
@@ -385,7 +343,7 @@ export default function DashboardContent() {
           </div>
 
           {data.sites.length === 0 && (
-            <div className="p-12 text-center text-slate-400 dark:text-slate-500">
+            <div className="p-12 text-center text-[13px] text-ink3">
               {t.noData}
             </div>
           )}
@@ -398,31 +356,16 @@ export default function DashboardContent() {
 function StatCard({
   label,
   value,
-  icon,
-  color,
 }: {
   label: string;
   value: string;
-  icon: string;
-  color: string;
 }) {
-  const colorMap: Record<string, string> = {
-    slate: "bg-slate-100 dark:bg-slate-800",
-    emerald: "bg-emerald-50 dark:bg-emerald-900/20",
-    amber: "bg-amber-50 dark:bg-amber-900/20",
-    blue: "bg-blue-50 dark:bg-blue-900/20",
-  };
   return (
-    <div
-      className={`${colorMap[color] || colorMap.slate} rounded-2xl p-5 border border-slate-100 dark:border-slate-800`}
-    >
-      <div className="flex items-center gap-3 mb-3">
-        <span className="text-xl">{icon}</span>
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {label}
-        </span>
+    <div className="rounded-[12px] border border-line bg-surface p-5">
+      <div className="text-[12px] text-ink2">
+        {label}
       </div>
-      <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+      <div className="mt-2 text-[28px] font-medium leading-none tracking-tight tabular-nums text-ink">
         {value}
       </div>
     </div>
@@ -440,25 +383,19 @@ function QualityBar({
   total: number;
   percent: number;
 }) {
-  const barColor =
-    percent >= 90
-      ? "bg-emerald-500"
-      : percent >= 70
-        ? "bg-amber-500"
-        : "bg-red-500";
   return (
     <div>
-      <div className="flex justify-between items-baseline mb-2">
-        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <span className="text-[13px] font-medium text-ink2">
           {label}
         </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          {count.toLocaleString()} / {total.toLocaleString()} ({percent}%)
+        <span className="text-[12px] tabular-nums text-ink3">
+          {count.toLocaleString("sl-SI")} / {total.toLocaleString("sl-SI")} ({percent}%)
         </span>
       </div>
-      <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
         <div
-          className={`h-full ${barColor} rounded-full transition-all duration-500`}
+          className="h-full rounded-full bg-accent-bright"
           style={{ width: `${percent}%` }}
         />
       </div>
