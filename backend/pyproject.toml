@@ -1,2 +1,14 @@
+[project]
+name = "vesta-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "requests==2.32.3",
+    "beautifulsoup4==4.12.3",
+    "psycopg2-binary==2.9.9",
+    "python-dotenv==1.0.1",
+    "schedule==1.2.2",
+]
+
 [tool.vercel]
 entrypoint = "api.scrape:app"
