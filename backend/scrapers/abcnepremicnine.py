@@ -1,3 +1,4 @@
+import re
 import time
 import random
 from scrapers.base_scraper import BaseScraper
@@ -99,12 +100,17 @@ class AbcScraper(BaseScraper):
 
                         # --- Image ---
                         overlay = item.find("div", class_="overlay")
-                        img_tag_style = (
-                            overlay["style"][22:-2]
+                        style = (
+                            overlay.get("style", "")
                             if overlay and "style" in overlay.attrs
                             else ""
                         )
-                        img_src = "https:" + img_tag_style if img_tag_style else ""
+                        match = re.search(r"url\(['\"]?([^'\")]+)['\"]?\)", style)
+                        raw_img = match.group(1).strip() if match else ""
+                        # raw_img is usually a path such as "/p/elementi/...".
+                        # Building it with "https:" + path produced invalid URLs
+                        # like "https:/p/...". absolute_url() resolves it on the site.
+                        img_src = self.absolute_url(raw_img) if raw_img else ""
 
                         # --- Link ---
                         overlayw = item.find("div", class_="overlayw")
