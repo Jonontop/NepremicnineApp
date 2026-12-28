@@ -70,14 +70,26 @@ def run_scrape():
 
 
 def run_cron():
-    """Scrape, then run the batched maintenance pipeline inside the time budget."""
+    """Scrape, then run the batched maintenance pipeline inside the time budget.
+
+    MAINTENANCE_BUDGET_SECONDS is the time for maintenance after the scrape.
+    CRON_MAX_SECONDS caps the whole run (default 280) so the function can
+    still return a response inside the 300 s Vercel limit.
+    """
     started = time.monotonic()
     saved = run_scrape()
     try:
         budget = float(os.environ.get("MAINTENANCE_BUDGET_SECONDS", "60"))
     except ValueError:
         budget = 60.0
-    deadline = started + max(1.0, budget)
+    try:
+        max_total = float(os.environ.get("CRON_MAX_SECONDS", "280"))
+    except ValueError:
+        max_total = 280.0
+    deadline = min(
+        time.monotonic() + max(1.0, budget),
+        started + max(1.0, max_total),
+    )
     maintenance = run_maintenance(deadline=deadline, timeout=5)
     print(f"[ok] maintenance {maintenance}")
     return saved, maintenance
