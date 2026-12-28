@@ -163,10 +163,24 @@ python run_scraper.py              # enkratni polni zagon vseh scraperjev
 | `SUPABASE_DB_URI` | priporočena | PostgreSQL connection string (omogoči repair + dedupe) |
 | `SUPABASE_URL` | da* | `https://<projekt>.supabase.co` za REST pisanje |
 | `SUPABASE_SERVICE_KEY` | da* | service-role ključ (samo strežnik, nikoli v frontend) |
+| `CRON_SECRET` | za Vercel cron | skrivni niz; `/api/scrape` ga zahteva v `Authorization: Bearer <secret>` (ali `?token=`). Brez njega endpoint vrne 401 |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | ne | poročila o izločenih oglasih |
 | `ADMIN_EMAIL` | ne | prejemnik poročil (privzeto `podpora@smartnepremicnine.si`) |
 
 \* Potrebujete vsaj enega od: `SUPABASE_DB_URI` **ali** (`SUPABASE_URL` + `SUPABASE_SERVICE_KEY`).
+
+#### Vercel cron (`/api/scrape`)
+
+`backend/vercel.json` kliče `/api/scrape` dvakrat dnevno (04:00 in 16:00 UTC). Za poln pipeline (scrape → maintenance: repair, image cleanup, expiry, dedupe) nastavi v Vercel projektu (Production in Preview) te strežniške spremenljivke:
+
+| Spremenljivka | Namen |
+|---------------|-------|
+| `CRON_SECRET` | Skrivnost, ki jo Vercel cron pošlje v glavi `Authorization`. Brez nje endpoint zavrne vse (401). |
+| `SUPABASE_DB_URI` | Neposredna PostgreSQL povezava za repair, image cleanup, expiry in dedupe. |
+| `SUPABASE_URL` | Supabase projekt URL za REST pisanje. |
+| `SUPABASE_SERVICE_KEY` | Service-role ključ (samo strežnik). |
+
+Neobvezne meje pipeline-a: `REPAIR_BATCH_SIZE`, `EXPIRY_BATCH_SIZE`, `DEDUPE_BATCH_SIZE`, `IMAGE_CLEAN_BATCH_SIZE`, `EXPIRY_MAX_AGE_DAYS`, `EXPIRY_WORKERS`, `MAINTENANCE_BUDGET_SECONDS` (privzeto 60). Opis je tudi v `backend/.env.example`.
 
 ### `frontend/nepremicnine-portal/.env.local`
 
