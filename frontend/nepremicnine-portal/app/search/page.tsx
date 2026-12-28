@@ -67,52 +67,12 @@ function extractKraj(location: string): string {
   return part.length > 0 ? part : location;
 }
 
-function mapTypeGroup(rawType: string | null | undefined): string {
-  const t = (rawType || '').toLowerCase();
-  if (t.includes('hiš') || t.includes('hi') || t.includes('house')) return 'hisa';
-  if (t.includes('vikend')) return 'vikend';
-  if (t.includes('poslov') || t.includes('office')) return 'poslovni';
-  if (t.includes('zem') || t.includes('parcela') || t.includes('land')) return 'zemljisce';
-  return 'stanovanje';
-}
-
-function roomsFromArea(area: number | null | undefined): number {
-  const a = Number(area) || 0;
-  if (a >= 120) return 5;
-  if (a >= 90) return 4;
-  if (a >= 60) return 3;
-  if (a >= 35) return 2;
-  return 1;
-}
-
-function roomsForListing(listing: Listing): number {
-  const text = (listing.type || '').toLowerCase();
-  if (text.includes('garsonjera') || text.includes('studio')) return 1;
-  const match = text.match(/(\d+)[- ]?sob/);
-  if (match) return Math.min(parseInt(match[1], 10), 5);
-  return roomsFromArea(listing.area);
-}
-
-function isValidListing(l: Listing): boolean {
-  if (!l.price || l.price <= 0) return false;
-  if (!l.location || l.location.trim() === '' || l.location.trim().toLowerCase() === 'n/a') return false;
-  return true;
-}
-
 function getPriceUnit(listing: Listing): 'total' | 'per_m2' {
   const unit = (listing.price_unit || '').toLowerCase();
   if (unit.includes('m2') || unit.includes('m²') || unit.includes('sqm')) return 'per_m2';
   const featureText = (listing.features || []).join(' ').toLowerCase();
   if (featureText.includes('€/m') || featureText.includes('eur/m') || featureText.includes('cena na m')) return 'per_m2';
   return 'total';
-}
-
-function getComparablePrice(listing: Listing): number | null {
-  if (!listing.price || listing.price <= 0) return null;
-  if (getPriceUnit(listing) === 'per_m2' && listing.area && listing.area > 0) {
-    return Math.round(Number(listing.price) * Number(listing.area));
-  }
-  return Number(listing.price);
 }
 
 function formatListingPrice(listing: Listing, byAgreement = 'Po dogovoru'): string {
@@ -169,7 +129,6 @@ const searchTranslations = {
     noImage: 'Ni slike',
     viewListing: 'Oglej oglas',
     loading: 'Nalagam nepremičnine ...',
-    // Modal
     approxLocation: 'Lokacija nepremičnine',
     locNote: 'Točna lokacija je navedena v izvornem oglasu.',
     area: 'Površina',
@@ -231,7 +190,6 @@ const searchTranslations = {
     noImage: 'No image',
     viewListing: 'View listing',
     loading: 'Loading listings ...',
-    // Modal
     approxLocation: 'Property location',
     locNote: 'The exact address is shown in the original listing.',
     area: 'Area',
@@ -351,6 +309,16 @@ function SearchContent() {
   const [layoutMode, setLayoutMode] = useState<'grid' | 'list'>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [allLocations, setAllLocations] = useState<string[]>([]);
+  const [maxPriceLimit, setMaxPriceLimit] = useState(1500000);
+  const [etnData, setEtnData] = useState<{
+    etnZoneAverage: number;
+    deviation: string;
+    etnEstimatedTotal: number;
+    gursTaxBaseEstimate: number;
+  } | null>(null);
 
   const initialMaxPrice = searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : null;
   const initialMinPrice = searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : null;
@@ -361,142 +329,87 @@ function SearchContent() {
     location: searchParams.get('location') || '',
     minPrice: initialMinPrice,
     maxPrice: initialMaxPrice,
-    sortBy: 'weight_desc',
+    sortBy: searchParams.get('sortBy') || 'weight_desc',
     rooms: searchParams.get('rooms') || '',
     onlyNewbuilds: searchParams.get('filter') === 'novogradnje',
   });
 
   useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams();
+    params.set('view', 'search');
+    params.set('page', String(currentPage));
+    params.set('limit', String(PAGE_SIZE));
+    if (filters.action && filters.action !== 'vse') params.set('action', filters.action);
+    if (filters.type && filters.type !== 'vse') params.set('type', filters.type);
+    if (filters.location) params.set('location', filters.location);
+    if (filters.minPrice !== null) params.set('minPrice', String(filters.minPrice));
+    if (filters.maxPrice !== null) params.set('maxPrice', String(filters.maxPrice));
+    if (filters.rooms) params.set('rooms', filters.rooms);
+    if (filters.onlyNewbuilds) params.set('filter', 'novogradnje');
+    params.set('sortBy', filters.sortBy);
+
     async function fetchListings() {
       setLoading(true);
+      setLoadError(false);
       try {
-        // The API (and PostgREST) cap one response at 1000 rows, so walk the
-        // table in pages until the dataset is exhausted.
-        const pageSize = 1000;
-        const maxRows = 10000;
-        const collected: Listing[] = [];
-        for (let offset = 0; ; offset += pageSize) {
-          const response = await fetch(
-            `/api/properties?limit=${pageSize}&offset=${offset}&orderBy=weight_desc`
-          );
-          if (!response.ok) throw new Error('Napaka pri pridobivanju oglasov');
-          const page = (await response.json()) as Listing[];
-          if (!Array.isArray(page) || page.length === 0) break;
-          collected.push(...page);
-          if (page.length < pageSize || collected.length >= maxRows) break;
+        const response = await fetch(`/api/properties?${params.toString()}`);
+        if (!response.ok) throw new Error('Napaka pri pridobivanju oglasov');
+        const data = await response.json();
+        if (cancelled) return;
+        setListings(Array.isArray(data.items) ? data.items : []);
+        setTotalCount(Number(data.total) || 0);
+        setTotalPages(Math.max(1, Number(data.totalPages) || 1));
+        if (Array.isArray(data.locations) && data.locations.length > 0) {
+          setAllLocations(data.locations);
         }
-        setListings(collected);
+        if (Number(data.maxPrice) > 0) {
+          setMaxPriceLimit(Math.ceil(Number(data.maxPrice) / 50000) * 50000);
+        }
+        if (Number(data.page) > 0 && Number(data.page) !== currentPage) {
+          setCurrentPage(Number(data.page));
+        }
       } catch (err) {
-        setLoadError(true);
-        console.error('Napaka pri pridobivanju oglasov:', err);
+        if (!cancelled) {
+          setLoadError(true);
+          console.error('Napaka pri pridobivanju oglasov:', err);
+        }
       }
-      setLoading(false);
+      if (!cancelled) setLoading(false);
     }
     fetchListings();
-  }, []);
+    return () => { cancelled = true; };
+  }, [filters, currentPage]);
 
-  // Izračun najvišje cene iz baze podatkov za slider limit
-  const maxPriceInDb = useMemo(() => {
-    const validListings = listings.filter(isValidListing);
-    if (validListings.length === 0) return 1500000;
-
-    const maxPrice = Math.max(...validListings.map(l => getComparablePrice(l) || 0));
-    return Math.ceil(maxPrice / 50000) * 50000 || 1500000;
-  }, [listings]);
+  useEffect(() => {
+    if (!selectedListing) return;
+    let cancelled = false;
+    fetch(`/api/properties?view=etn&id=${encodeURIComponent(String(selectedListing.id))}`)
+      .then((response) => response.json())
+      .then((data) => { if (!cancelled) setEtnData(data.etn ?? null); })
+      .catch(() => { if (!cancelled) setEtnData(null); });
+    return () => { cancelled = true; };
+  }, [selectedListing]);
 
   const groupedLocations = useMemo(() => {
     const krajSet = new Map<string, Set<string>>();
-    for (const l of listings) {
-      if (!l.location || l.location.toLowerCase() === 'n/a') continue;
-      const kraj = extractKraj(l.location);
-      const region = getRegion(l.location);
+    for (const location of allLocations) {
+      if (!location || location.toLowerCase() === 'n/a') continue;
+      const kraj = extractKraj(location);
+      const region = getRegion(location);
       if (!krajSet.has(region)) krajSet.set(region, new Set());
       krajSet.get(region)!.add(kraj);
     }
     return Array.from(krajSet.entries())
       .sort((a, b) => a[0].localeCompare(b[0], 'sl'))
       .map(([region, kraji]) => ({ region, values: Array.from(kraji).sort((a, b) => a.localeCompare(b, 'sl')) }));
-  }, [listings]);
+  }, [allLocations]);
 
-  const filteredListings = useMemo(() => {
-    let temp = listings.filter(isValidListing);
-    if (filters.action !== 'vse') temp = temp.filter((l) => l.status?.toLowerCase().includes(filters.action.toLowerCase()));
-    if (filters.type !== 'vse') temp = temp.filter((l) => mapTypeGroup(l.type) === filters.type);
-    if (filters.location.trim() !== '') {
-      temp = temp.filter((l) => (l.location?.toLowerCase().includes(filters.location.toLowerCase()) || extractKraj(l.location || '').toLowerCase().includes(filters.location.toLowerCase())));
-    }
-    if (filters.minPrice !== null) temp = temp.filter((l) => { const comparablePrice = getComparablePrice(l); return comparablePrice !== null && comparablePrice >= filters.minPrice!; });
-    if (filters.maxPrice !== null) temp = temp.filter((l) => { const comparablePrice = getComparablePrice(l); return comparablePrice !== null && comparablePrice <= filters.maxPrice!; });
-    if (filters.rooms !== '') {
-      const wanted = Number(filters.rooms);
-      temp = temp.filter((l) => (wanted >= 5 ? roomsForListing(l) >= 5 : roomsForListing(l) === wanted));
-    }
-    if (filters.onlyNewbuilds) temp = temp.filter((l) => l.novogradnja === true || (l.features || []).some((f) => f.toLowerCase().includes('novo')));
-
-    temp.sort((a, b) => {
-      if (filters.sortBy === 'weight_desc') {
-        const wDiff = (b.weight ?? 50) - (a.weight ?? 50);
-        if (wDiff !== 0) return wDiff;
-        return new Date(b.posodobljeno_ob || 0).getTime() - new Date(a.posodobljeno_ob || 0).getTime();
-      }
-      if (filters.sortBy === 'newest') return new Date(b.posodobljeno_ob || 0).getTime() - new Date(a.posodobljeno_ob || 0).getTime();
-      if (filters.sortBy === 'price_asc') return (getComparablePrice(a) ?? Infinity) - (getComparablePrice(b) ?? Infinity);
-      if (filters.sortBy === 'price_desc') return (getComparablePrice(b) ?? -Infinity) - (getComparablePrice(a) ?? -Infinity);
-      if (filters.sortBy === 'area_desc') return (b.area ?? -Infinity) - (a.area ?? -Infinity);
-      return 0;
-    });
-    return temp;
-  }, [listings, filters]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredListings.length / PAGE_SIZE));
-  const paginated = filteredListings.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const paginated = listings;
 
   const handleFilterChange = (name: string, value: string | number | null) => { setCurrentPage(1); setFilters((prev) => ({ ...prev, [name]: value })); };
 
-  // ── DETALJNI ETN IZRAČUN ──────────────────────
-  const etnData = useMemo(() => {
-    if (!selectedListing || !selectedListing.price || !selectedListing.area || selectedListing.area <= 0) return null;
-
-    const currentM2 = getPriceUnit(selectedListing) === 'per_m2'
-      ? Number(selectedListing.price)
-      : Math.round(Number(selectedListing.price) / Number(selectedListing.area));
-
-    const selectedGroup = mapTypeGroup(selectedListing.type);
-    const selectedArea = Number(selectedListing.area);
-    const comparablePrices: number[] = [];
-
-    for (const l of listings) {
-      if (!l.price || l.price <= 0 || !l.area || l.area <= 0) continue;
-      if (l.id === selectedListing.id) continue;
-      if (mapTypeGroup(l.type) !== selectedGroup) continue;
-
-      const area = Number(l.area);
-      if (area < selectedArea * 0.6 || area > selectedArea * 1.4) continue;
-
-      const priceM2 = getPriceUnit(l) === 'per_m2'
-        ? Number(l.price)
-        : Math.round(Number(l.price) / area);
-      if (priceM2 > 0) comparablePrices.push(priceM2);
-    }
-
-    if (comparablePrices.length < 5) return null;
-
-    const etnZoneAverage = Math.round(comparablePrices.reduce((a, b) => a + b, 0) / comparablePrices.length);
-    const deviation = etnZoneAverage > 0 ? (((currentM2 - etnZoneAverage) / etnZoneAverage) * 100).toFixed(1) : '0.0';
-
-    const totalArea = Number(selectedListing.area);
-    const etnEstimatedTotal = etnZoneAverage * totalArea;
-    const gursTaxBaseEstimate = Math.round(etnEstimatedTotal * 0.81);
-
-    return {
-      etnZoneAverage,
-      deviation,
-      etnEstimatedTotal,
-      gursTaxBaseEstimate
-    };
-  }, [selectedListing, listings]);
-
-  if (loading) {
+  if (loading && listings.length === 0) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center bg-paper px-6">
         <p className="text-sm text-ink2">{st.loading}</p>
@@ -613,7 +526,7 @@ function SearchContent() {
             <PriceRangeSlider
               minValue={filters.minPrice}
               maxValue={filters.maxPrice}
-              maxLimit={maxPriceInDb}
+              maxLimit={maxPriceLimit}
               onChange={(min, max) => { setCurrentPage(1); setFilters((prev) => ({ ...prev, minPrice: min, maxPrice: max })); }}
               lang={language}
             />
@@ -625,7 +538,7 @@ function SearchContent() {
       <main className="mx-auto w-full max-w-[1280px] grow px-6 py-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <p className="text-sm text-ink2">
-            {st.found} <span className="font-medium tabular-nums text-ink">{filteredListings.length}</span> {st.listings}
+            {st.found} <span className="font-medium tabular-nums text-ink">{totalCount}</span> {st.listings}
             {totalPages > 1 && (<span className="ml-2 text-[12px] tabular-nums text-ink3">· {st.page} {currentPage}/{totalPages}</span>)}
           </p>
           <button
@@ -646,11 +559,11 @@ function SearchContent() {
                 <p className="text-[15px] font-medium text-ink">{st.unavailable}</p>
                 <p className="mt-1 text-[13px] text-ink2">{st.unavailableSub}</p>
               </div>
-            ) : filteredListings.length === 0 ? (
+            ) : totalCount === 0 && !loading ? (
               <div className="rounded-[12px] border border-dashed border-line-strong px-6 py-16 text-center">
                 <p className="text-[15px] font-medium text-ink">{st.noResults}</p>
                 <button
-                  onClick={() => setFilters({ action: 'vse', type: 'vse', location: '', minPrice: null, maxPrice: null, sortBy: 'weight_desc', rooms: '', onlyNewbuilds: false })}
+                  onClick={() => { setCurrentPage(1); setFilters({ action: 'vse', type: 'vse', location: '', minPrice: null, maxPrice: null, sortBy: 'weight_desc', rooms: '', onlyNewbuilds: false }); }}
                   className="mt-4 cursor-pointer rounded-lg border border-line-strong px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-raised"
                 >
                   {st.resetFilters}
@@ -720,7 +633,7 @@ function SearchContent() {
 
                           <div className="mt-auto">
                             <button
-                              onClick={() => setSelectedListing(listing)}
+                              onClick={() => { setEtnData(null); setSelectedListing(listing); }}
                               className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink transition-colors hover:bg-raised active:scale-[0.995]"
                             >
                               <FontAwesomeIcon icon={faEye} className="h-3.5 w-3.5 text-ink3" />
