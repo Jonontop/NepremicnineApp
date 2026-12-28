@@ -21,7 +21,41 @@ import psycopg2
 import requests
 from bs4 import BeautifulSoup
 
-from scrapers.normalizers import clean_price, normalize_image_url
+from scrapers.normalizers import clean_price
+
+try:  # added in the images PR; keep this module usable on its own
+    from scrapers.normalizers import normalize_image_url
+except ImportError:  # pragma: no cover - fallback for older normalizers
+    from urllib.parse import urljoin, urlparse
+
+    _BLOCKED_IMAGE_HOSTS = {"slike.nepremicnine.si21.com"}
+    _ABC_IMAGE_HOST = "https://www.abc-nepremicnine.si"
+
+    def normalize_image_url(url, base_url=""):
+        if not url:
+            return ""
+        text = str(url).strip()
+        if not text:
+            return ""
+        if text.startswith("https:/") and not text.startswith("https://"):
+            text = "https://" + text[len("https:/"):].lstrip("/")
+        elif text.startswith("http:/") and not text.startswith("http://"):
+            text = "http://" + text[len("http:/"):].lstrip("/")
+        elif text.startswith("//"):
+            text = "https:" + text
+        elif text.startswith("/") and base_url:
+            text = urljoin(base_url.rstrip("/") + "/", text.lstrip("/"))
+        if not text.startswith(("http://", "https://")):
+            return ""
+        parsed = urlparse(text)
+        host = (parsed.hostname or "").lower()
+        if "." not in host:
+            if host == "p" and parsed.path.startswith("/elementi/"):
+                return _ABC_IMAGE_HOST + "/p" + parsed.path
+            return ""
+        if host in _BLOCKED_IMAGE_HOSTS:
+            return ""
+        return text
 
 logger = logging.getLogger("nepremicnine.maintenance")
 
