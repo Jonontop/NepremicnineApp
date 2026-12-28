@@ -1,6 +1,9 @@
+import hmac
 import os
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import parse_qs
 
 # Allow imports such as `from scrapers import registry` when the
 # function runs from /var/task/api on Vercel.
@@ -9,20 +12,28 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 import main as scraper_main
+from maintenance import run_maintenance
 from scrapers import registry
 
 MAX_WORKERS = 6
 
 
 def _authorized(environ):
+    """Fail closed: without CRON_SECRET every request is rejected.
+
+    Vercel cron sends ``Authorization: Bearer <CRON_SECRET>`` when the env var
+    is set. A ``?token=`` query value is also accepted for manual runs.
+    Comparison is constant-time.
+    """
     token = os.environ.get("CRON_SECRET")
     if not token:
-        return True
+        return False
     auth = environ.get("HTTP_AUTHORIZATION", "")
-    if auth == f"Bearer {token}":
+    if hmac.compare_digest(auth, f"Bearer {token}"):
         return True
-    query = environ.get("QUERY_STRING", "")
-    return f"token={token}" in query.split("&")
+    query = parse_qs(environ.get("QUERY_STRING", ""))
+    supplied = (query.get("token") or [""])[0]
+    return bool(supplied) and hmac.compare_digest(supplied, token)
 
 
 def run_scrape():
@@ -58,12 +69,29 @@ def run_scrape():
     return saved
 
 
+def run_cron():
+    """Scrape, then run the batched maintenance pipeline inside the time budget."""
+    started = time.monotonic()
+    saved = run_scrape()
+    try:
+        budget = float(os.environ.get("MAINTENANCE_BUDGET_SECONDS", "60"))
+    except ValueError:
+        budget = 60.0
+    deadline = started + max(1.0, budget)
+    maintenance = run_maintenance(deadline=deadline, timeout=5)
+    print(f"[ok] maintenance {maintenance}")
+    return saved, maintenance
+
+
 def app(environ, start_response):
     if not _authorized(environ):
         start_response("401 Unauthorized", [("Content-Type", "application/json")])
         return [b'{"error": "unauthorized"}']
 
-    saved = run_scrape()
+    saved, maintenance = run_cron()
 
+    import json
+
+    body = json.dumps({"ok": True, "saved": saved, "maintenance": maintenance})
     start_response("200 OK", [("Content-Type", "application/json")])
-    return [('{"ok": true, "saved": %d}' % saved).encode()]
+    return [body.encode()]
