@@ -25,7 +25,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://smartnepremicnine.si'),
+  metadataBase: new URL('https://estate.pecar.space'),
   title: {
     default: 'vesta.si - Nepremičninski oglasi v Sloveniji',
     template: '%s | vesta.si',
@@ -40,9 +40,6 @@ export const metadata: Metadata = {
     'oddaja stanovanj',
     'prodaja nepremičnin',
   ],
-  alternates: {
-    canonical: '/',
-  },
 };
 
 export default function RootLayout({
