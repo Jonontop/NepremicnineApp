@@ -431,6 +431,8 @@ function SearchContent() {
                 {([['vse', st.all], ['prodaja', st.forSale], ['oddaja', st.forRent]] as [string, string][]).map(([value, label]) => (
                   <button
                     key={value}
+                    type="button"
+                    aria-pressed={filters.action === value}
                     onClick={() => handleFilterChange('action', value)}
                     className={`cursor-pointer rounded-md px-2 text-[13px] font-medium transition-colors ${
                       filters.action === value

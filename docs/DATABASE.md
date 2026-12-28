@@ -135,7 +135,7 @@ Service-role ključ (backend) obide RLS. Ne ustvarjaj `INSERT`/`UPDATE`/`DELETE`
 1. Ustvari projekt in vzemi **Project URL** ter **publishable/anon** ključ.
 2. Ustvari tabelo (zgornja referenčna shema) in `UNIQUE (link)`.
 3. Dodaj indekse in RLS `SELECT` politiko.
-4. Backend: v `backend/.env` vpiši `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` in (za repair/dedupe) `SUPABASE_DB_URI`.
+4. Backend: v `backend/.env` vpiši `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` in (za repair/dedupe) `SUPABASE_DB_URI`. Za Vercel cron dodaj še `CRON_SECRET` (glej `README.md` → Vercel cron).
 5. Frontend: v `.env.local` vpiši `NEXT_PUBLIC_SUPABASE_URL` in `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 6. Za Cloudflare: `wrangler.jsonc` → `vars` (javna URL + publishable ključ).
 7. Poženi `python run_scraper.py` in preveri `GET /api/properties?limit=1`.
