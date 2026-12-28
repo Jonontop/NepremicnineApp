@@ -125,7 +125,7 @@ test('type groups, rooms and location helpers', () => {
   assert.equal(mapTypeGroup('stanovanje'), 'stanovanje');
   assert.equal(mapTypeGroup('hiša'), 'hisa');
   assert.equal(mapTypeGroup('poslovni prostor'), 'poslovni');
-  assert.equal(mapTypeGroup('zemljišče'), 'zemljisca' === 'zemljisca' ? 'zemljisce' : 'zemljisce');
+  assert.equal(mapTypeGroup('zemljišče'), 'zemljisce');
   assert.equal(mapTypeGroup('vikend'), 'vikend');
   assert.equal(roomsForListing({ type: 'garsonjera', area: 100 }), 1);
   assert.equal(roomsForListing({ type: 'stanovanje 4-sobno', area: 20 }), 4);

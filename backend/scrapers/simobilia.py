@@ -61,7 +61,7 @@ class SimobiliaScraper(BaseScraper):
                     if area > 9999:
                         area = 0.0
                 # Extract year (e.g., "Leto izgradnje 1985")
-                year_match = re.search(r"(?:Leto|Year)\s*(\d{4})", text)
+                year_match = re.search(r"(?:Leto(?:\s+izgradnje)?|Year)\s*:?\s*(\d{4})", text)
                 if year_match:
                     year_built = int(year_match.group(1))
 
