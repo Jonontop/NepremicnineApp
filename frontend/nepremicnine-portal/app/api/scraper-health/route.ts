@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 type SiteStats = {
   site: string;
@@ -13,17 +13,173 @@ type SiteStats = {
   avgPrice: number;
 };
 
-const KNOWN_SITES = [
-  "si21-nepremicnine",
-  "siol-nepremicnine",
-  "ljubljananepremicnine",
-  "galea",
-  "mestonepremicnin",
-  "abc-nepremicnine",
-  "insa-nepremicnine",
-  "simobilia",
-  "solterra",
-];
+type HealthRow = {
+  site: string | null;
+  status: string | null;
+  price: number | null;
+  image: string | null;
+  location: string | null;
+  posodobljeno_ob: string | null;
+};
+
+const ROW_PAGE_SIZE = 1000;
+const CACHE_TTL_MS = 60_000;
+
+type CacheEntry = {
+  rows: HealthRow[];
+  fetchedAt: number;
+};
+
+let cache: CacheEntry | null = null;
+let inflight: Promise<HealthRow[]> | null = null;
+
+export function clearHealthCache() {
+  cache = null;
+  inflight = null;
+}
+
+async function fetchRows(supabase: SupabaseClient): Promise<HealthRow[]> {
+  const base = () =>
+    supabase
+      .from("nepremicnine_oglasi")
+      .select("site,status,price,image,location,posodobljeno_ob", {
+        count: "exact",
+      });
+
+  const { count, error } = await base().range(0, 0);
+  if (error) throw new Error(error.message);
+
+  const total = count ?? 0;
+  if (total === 0) return [];
+
+  type RowPage = { data: HealthRow[] | null; error: { message: string } | null };
+  const pages: PromiseLike<RowPage>[] = [];
+  for (let from = 0; from < total; from += ROW_PAGE_SIZE) {
+    pages.push(
+      base()
+        .order("id", { ascending: true })
+        .range(from, Math.min(from + ROW_PAGE_SIZE - 1, total - 1))
+    );
+  }
+
+  const results = await Promise.all(pages);
+  const rows: HealthRow[] = [];
+  for (const result of results) {
+    if (result.error) throw new Error(result.error.message);
+    if (result.data) rows.push(...result.data);
+  }
+  return rows;
+}
+
+async function getRows(supabase: SupabaseClient): Promise<HealthRow[]> {
+  if (cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
+    return cache.rows;
+  }
+  if (!inflight) {
+    inflight = fetchRows(supabase)
+      .then((rows) => {
+        cache = { rows, fetchedAt: Date.now() };
+        return rows;
+      })
+      .finally(() => {
+        inflight = null;
+      });
+  }
+  return inflight;
+}
+
+function buildStats(rows: HealthRow[]) {
+  const siteMap = new Map<string, SiteStats & { priceSum: number; priceCount: number }>();
+
+  let activeListings = 0;
+  let expiredListings = 0;
+  let lastFullRun: string | null = null;
+
+  for (const row of rows) {
+    const siteName = row.site || "unknown";
+    let entry = siteMap.get(siteName);
+    if (!entry) {
+      entry = {
+        site: siteName,
+        total: 0,
+        prodaja: 0,
+        oddaja: 0,
+        priceZero: 0,
+        noImage: 0,
+        noLocation: 0,
+        lastUpdated: null,
+        avgPrice: 0,
+        priceSum: 0,
+        priceCount: 0,
+      };
+      siteMap.set(siteName, entry);
+    }
+
+    const status = (row.status || "").toLowerCase();
+    entry.total += 1;
+    if (status === "prodaja") entry.prodaja += 1;
+    if (status === "oddaja") entry.oddaja += 1;
+    if (status !== "potečeno") activeListings += 1;
+    else expiredListings += 1;
+
+    if (!row.price || row.price <= 0) {
+      entry.priceZero += 1;
+    } else {
+      entry.priceSum += Number(row.price);
+      entry.priceCount += 1;
+    }
+
+    const image = (row.image || "").trim();
+    if (image === "") entry.noImage += 1;
+
+    const location = (row.location || "").trim();
+    if (location === "" || location.toLowerCase() === "n/a") {
+      entry.noLocation += 1;
+    }
+
+    if (row.posodobljeno_ob) {
+      if (!entry.lastUpdated || row.posodobljeno_ob > entry.lastUpdated) {
+        entry.lastUpdated = row.posodobljeno_ob;
+      }
+      if (!lastFullRun || row.posodobljeno_ob > lastFullRun) {
+        lastFullRun = row.posodobljeno_ob;
+      }
+    }
+  }
+
+  const sites: SiteStats[] = Array.from(siteMap.values()).map((entry) => ({
+    site: entry.site,
+    total: entry.total,
+    prodaja: entry.prodaja,
+    oddaja: entry.oddaja,
+    priceZero: entry.priceZero,
+    noImage: entry.noImage,
+    noLocation: entry.noLocation,
+    lastUpdated: entry.lastUpdated,
+    avgPrice:
+      entry.priceCount > 0 ? Math.round(entry.priceSum / entry.priceCount) : 0,
+  }));
+  sites.sort((a, b) => b.total - a.total);
+
+  const total = rows.length;
+  const totalPriceZero = sites.reduce((sum, s) => sum + s.priceZero, 0);
+  const totalNoImage = sites.reduce((sum, s) => sum + s.noImage, 0);
+  const totalNoLocation = sites.reduce((sum, s) => sum + s.noLocation, 0);
+
+  return {
+    totalListings: total,
+    activeListings,
+    expiredListings,
+    sites,
+    lastFullRun,
+    dataQuality: {
+      withPrice: total - totalPriceZero,
+      withImage: total - totalNoImage,
+      withLocation: total - totalNoLocation,
+      total,
+    },
+  };
+}
 
 export async function GET() {
   try {
@@ -40,157 +196,8 @@ export async function GET() {
     }
 
     const supabase = createClient(url, key);
-
-    // Total counts
-    const { count: totalListings } = await supabase
-      .from("nepremicnine_oglasi")
-      .select("id", { count: "exact", head: true });
-
-    const { count: activeListings } = await supabase
-      .from("nepremicnine_oglasi")
-      .select("id", { count: "exact", head: true })
-      .neq("status", "potečeno");
-
-    const { count: expiredListings } = await supabase
-      .from("nepremicnine_oglasi")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "potečeno");
-
-    // Per-site stats — query each site individually to avoid 1000-row REST API limit
-    const siteMap: Record<string, SiteStats> = {};
-
-    for (const siteName of KNOWN_SITES) {
-      const { count: total } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName);
-
-      const { count: prodaja } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName)
-        .eq("status", "prodaja");
-
-      const { count: oddaja } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName)
-        .eq("status", "oddaja");
-
-      const { count: priceZero } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName)
-        .or("price.is.null,price.eq.0");
-
-      const { count: noImage } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName)
-        .or("image.is.null,image.eq.");
-
-      const { count: noLocation } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName)
-        .or("location.is.null,location.eq.,location.eq.N/A");
-
-      const { data: lastRow } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("posodobljeno_ob")
-        .eq("site", siteName)
-        .order("posodobljeno_ob", { ascending: false })
-        .limit(1);
-
-      const { data: priceSample } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("price")
-        .eq("site", siteName)
-        .gt("price", 0)
-        .limit(200);
-
-      const avgPrice =
-        priceSample && priceSample.length > 0
-          ? Math.round(
-              priceSample.reduce((sum, r) => sum + (r.price || 0), 0) /
-                priceSample.length
-            )
-          : 0;
-
-      siteMap[siteName] = {
-        site: siteName,
-        total: total || 0,
-        prodaja: prodaja || 0,
-        oddaja: oddaja || 0,
-        priceZero: priceZero || 0,
-        noImage: noImage || 0,
-        noLocation: noLocation || 0,
-        lastUpdated: lastRow?.[0]?.posodobljeno_ob || null,
-        avgPrice,
-      };
-    }
-
-    // Discover any other sites
-    const { data: otherSites } = await supabase
-      .from("nepremicnine_oglasi")
-      .select("site")
-      .not("site", "in", `(${KNOWN_SITES.join(",")})`)
-      .limit(5000);
-
-    const otherSiteNames = new Set(
-      (otherSites || []).map((r) => r.site || "unknown")
-    );
-    for (const siteName of otherSiteNames) {
-      if (siteMap[siteName]) continue;
-      const { count: total } = await supabase
-        .from("nepremicnine_oglasi")
-        .select("id", { count: "exact", head: true })
-        .eq("site", siteName);
-      if (total && total > 0) {
-        siteMap[siteName] = {
-          site: siteName,
-          total,
-          prodaja: 0,
-          oddaja: 0,
-          priceZero: 0,
-          noImage: 0,
-          noLocation: 0,
-          lastUpdated: null,
-          avgPrice: 0,
-        };
-      }
-    }
-
-    const sites = Object.values(siteMap).filter((s) => s.total > 0);
-    sites.sort((a, b) => b.total - a.total);
-
-    // Data quality
-    const totalPriceZero = sites.reduce((sum, s) => sum + s.priceZero, 0);
-    const totalNoImage = sites.reduce((sum, s) => sum + s.noImage, 0);
-    const totalNoLocation = sites.reduce((sum, s) => sum + s.noLocation, 0);
-    const total = totalListings ?? 0;
-
-    // Last full run
-    let lastFullRun: string | null = null;
-    for (const s of sites) {
-      if (s.lastUpdated && (!lastFullRun || s.lastUpdated > lastFullRun)) {
-        lastFullRun = s.lastUpdated;
-      }
-    }
-
-    return NextResponse.json({
-      totalListings: total,
-      activeListings: activeListings ?? 0,
-      expiredListings: expiredListings ?? 0,
-      sites,
-      lastFullRun,
-      dataQuality: {
-        withPrice: total - totalPriceZero,
-        withImage: total - totalNoImage,
-        withLocation: total - totalNoLocation,
-        total,
-      },
-    });
+    const rows = await getRows(supabase);
+    return NextResponse.json(buildStats(rows));
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });

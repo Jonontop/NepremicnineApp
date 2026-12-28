@@ -93,23 +93,38 @@ export default function DashboardContent() {
   const [data, setData] = useState<HealthData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    fetch("/api/scraper-health")
-      .then((res) => res.json())
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20000);
+    fetch("/api/scraper-health", { signal: controller.signal })
+      .then(async (res) => {
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body || body.error) {
+          throw new Error(body?.error || `HTTP ${res.status}`);
+        }
+        return body as HealthData;
+      })
       .then((json) => {
-        if (json.error) {
-          setError(json.error);
+        setData(json);
+        setError(null);
+        setLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          setError(language === 'sl' ? 'Strežnik se ni odzval v 20 s.' : 'The server did not answer in 20 s.');
         } else {
-          setData(json);
+          setError(err instanceof Error ? err.message : String(err));
         }
         setLoading(false);
       })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []);
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [reloadKey, language]);
 
   const t =
     language === "sl"
@@ -138,6 +153,7 @@ export default function DashboardContent() {
           missingLocation: "Brez lokacije",
           loading: "Nalagam podatke ...",
           errorTitle: "Napaka pri nalaganju",
+          retry: "Poskusi znova",
         }
       : {
           title: "Scraper health dashboard",
@@ -164,6 +180,7 @@ export default function DashboardContent() {
           missingLocation: "No location",
           loading: "Loading data ...",
           errorTitle: "Failed to load",
+          retry: "Try again",
         };
 
   if (loading) {
@@ -183,6 +200,12 @@ export default function DashboardContent() {
             {t.errorTitle}
           </h2>
           <p className="break-words text-[13px] text-ink2">{error}</p>
+          <button
+            onClick={() => { setError(null); setLoading(true); setReloadKey((k) => k + 1); }}
+            className="mt-4 cursor-pointer rounded-lg border border-line-strong px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-raised"
+          >
+            {t.retry}
+          </button>
         </div>
       </div>
     );
