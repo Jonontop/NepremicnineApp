@@ -9,13 +9,15 @@
   --raised: #ebe5da;
   --ink: #1f1c18;
   --ink-2: #5a5348;
-  --ink-3: #8a8174;
+  /* WCAG AA: >= 4.7:1 on paper, surface and raised (was #8a8174, 3.4-3.7:1) */
+  --ink-3: #6b6357;
   --line: rgba(31, 28, 24, 0.1);
   --line-strong: rgba(31, 28, 24, 0.2);
   --accent: #9a4a12;
   --accent-solid: #8a3f0e;
   --accent-soft: #f2e4d5;
-  --accent-bright: #c2651f;
+  /* WCAG AA text contrast on paper/raised (was #c2651f, 3.2-3.6:1) */
+  --accent-bright: #a34a10;
   --accent-ink: #fff9f2;
   --moss: #4d6b47;
 }
@@ -26,7 +28,7 @@
   --raised: #26221c;
   --ink: #f0eae0;
   --ink-2: #b3a99a;
-  --ink-3: #847b6e;
+  --ink-3: #9a9183;
   --line: rgba(240, 234, 224, 0.1);
   --line-strong: rgba(240, 234, 224, 0.2);
   --accent: #e0a06a;

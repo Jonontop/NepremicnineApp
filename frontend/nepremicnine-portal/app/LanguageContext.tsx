@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from 'react';
+import AccessibilityEnhancer from './components/AccessibilityEnhancer';
 
 type Lang = 'sl' | 'en';
 
@@ -40,13 +41,21 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // up without a setState-in-effect cascade.
   const language = useSyncExternalStore(subscribe, readLanguage, () => 'sl' as Lang);
 
+  // Keep the document language in sync with the UI language for screen
+  // readers and search engines after the user switches SL/EN.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const setLanguage = useCallback((lang: Lang) => {
     window.localStorage.setItem(STORAGE_KEY, lang);
+    document.documentElement.lang = lang;
     notify();
   }, []);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage }}>
+      <AccessibilityEnhancer />
       {children}
     </LanguageContext.Provider>
   );
