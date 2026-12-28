@@ -53,6 +53,17 @@ export default function RootLayout({
   return (
     <html lang="sl" className="scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <Script id="image-fallback" strategy="beforeInteractive">
+        {`
+          document.addEventListener('error', function (event) {
+            var img = event.target;
+            if (!img || img.tagName !== 'IMG') return;
+            if (img.getAttribute('data-fallback') === '1') return;
+            img.setAttribute('data-fallback', '1');
+            img.src = '/placeholder.svg';
+          }, true);
+        `}
+      </Script>
         <Script id="theme-initializer" strategy="beforeInteractive">
         {`
           try {

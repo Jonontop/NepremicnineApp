@@ -8,7 +8,7 @@ testirane (glej `tests/test_normalizers.py`). Scraperji jih kličejo prek
 from __future__ import annotations
 
 import re
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 # Cene nad to mejo so skoraj vedno napaka pri branju (npr. telefon ali šifra).
 MAX_SANE_PRICE = 50_000_000
@@ -89,6 +89,47 @@ def join_url(base_url: str, href) -> str:
     if href.startswith("//"):
         return "https:" + href
     return urljoin(base_url.rstrip("/") + "/", href.lstrip("/"))
+
+
+#: Image hosts that answer browsers and servers with HTTP 403 (Cloudflare challenge).
+#: Hotlinking them only shows broken images; the row gets no image until it is rehosted.
+BLOCKED_IMAGE_HOSTS = {"slike.nepremicnine.si21.com"}
+
+#: Old malformed ABC image path: https:/p/... -> real host.
+ABC_IMAGE_HOST = "https://www.abc-nepremicnine.si"
+
+
+def normalize_image_url(url, base_url: str = "") -> str:
+    """Return a usable absolute http(s) image URL, or "" when it is not usable.
+
+    Repairs the malformed ``https:/p/...`` form, resolves relative paths on
+    ``base_url``, and drops hosts known to block hotlinking.
+    """
+    if not url:
+        return ""
+    text = str(url).strip()
+    if not text:
+        return ""
+    if text.startswith("https:/") and not text.startswith("https://"):
+        text = "https://" + text[len("https:/"):].lstrip("/")
+    elif text.startswith("http:/") and not text.startswith("http://"):
+        text = "http://" + text[len("http:/"):].lstrip("/")
+    elif text.startswith("//"):
+        text = "https:" + text
+    elif text.startswith("/") and base_url:
+        text = join_url(base_url, text)
+    if not text.startswith(("http://", "https://")):
+        return ""
+    parsed = urlparse(text)
+    host = (parsed.hostname or "").lower()
+    if "." not in host:
+        # The old ABC bug produced https:/p/elementi/... which parses with host "p".
+        if host == "p" and parsed.path.startswith("/elementi/"):
+            return ABC_IMAGE_HOST + "/p" + parsed.path
+        return ""
+    if host in BLOCKED_IMAGE_HOSTS:
+        return ""
+    return text
 
 
 def clean_price(value) -> int:
